@@ -1,3 +1,4 @@
+
 # spec-cluster-annot
 This document provides guidelines and specifications for spec-cluster-annot
 
@@ -33,5 +34,5 @@ The following inputs are used to create the visualizations:
 
 ## Interface
 
-
+![main_view](https://github.com/user-attachments/assets/194873d4-1061-4ee4-aeb8-06c7c380a489)
  
