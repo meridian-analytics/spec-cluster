@@ -63,22 +63,30 @@ Once the input dir is selected, the user will be presented with the cluster visu
 Points are coloured according to their corresponding label (found in the "coordinates.csv"). 
 The colour for each label can be defined in the "config.json".
 In addition to colour, each point can be represented by one of two shapes, according to the "reference" field in the "coordinates.csv" file.
-By default, reference points are represented by pyramids and non-reference points by spheres. Generally, there are many more non-reference points. The shapes can also be changed in the "config.json" file.
+By default, reference points are represented by pyramids and non-reference points by spheres. Generally there are many more non-reference points. The shapes can also be changed in the "config.json" file.
 
-Visualization controls allow users to adjust the scales and hide reference points.
-
-At the bottom of the screen, a table shows information associated with the points. At first, this information comes from the "coordinates.csv" files. It shows all fields in there, except for the actual coordinate field, which are only used to draw the clusters. 
-Typically, as the user uses the app, their goal is to change the label field and eventually export the edited version of their table to a new .csv file.
+At the bottom of the screen, a table shows information associated with the points. At first, this information comes from the "coordinates.csv" files. It shows all field in there, except for the actual coordinate field, which are only used to draw the clusters. 
+Typically, as the user uses the app, their goal is to change the label field and eventually export the edited version of their table to a new .csv file (by clicking on the "export" button and selecting a place to save their .csv file).
 
 
 #### 3
 
 ![view 3](./view_3.png)
 
+Visualization controls allow users to adjust the scales and hide reference points.
+
 
 #### 4
 
 ![view 4](./view_4.png)
+
+Clicking on a point selects it.
+Multiple points can be selected either by holding Ctrl while clicking or by clicking and dragging a selection box.
+
+The table shows rows for the selected points. If nothing is selected, all rows are shown.
+
+An annotation panel appears when points are selected.
+
 
 
 #### 5
@@ -86,10 +94,27 @@ Typically, as the user uses the app, their goal is to change the label field and
 ![view 5](./view_5.png)
 
 
+The annotation panel has a drop-down  menu for the label. The values are defined in the config.json.
+It also has a free text "Comments" field.
+
+Any values entered in the annotation form are applied to all non-reference points in the selection. Reference points remain unaltered.
+
+
+
 #### 6
 
 ![view 6](./view_6.png)
 
+
+If the user clicks on a point and starts to drag it, an inspection view (a SpecViz instance) for that point is generated and two slots appear. 
+The user can drag the inspection view to either slot. 
+
+
+#### 7
+
+![view 7](./view_7.png)
+
+Users can generate as many inspection views as desired, and arrange (or rearrange) them within the two slots.
 
 
 
