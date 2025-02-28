@@ -31,7 +31,7 @@ function parser(value: unknown): CsvRow[] {
 
 type MatchedFile = {
 	csvData: CsvRow;
-	imageFile: File | null;
+	imageFile: File;
 	audioFile: File | null;
 };
 
@@ -128,10 +128,10 @@ function matchFiles(
 			file.webkitRelativePath.endsWith(row.audio),
 		);
 
-		if (matchingImageFile || matchingAudioFile) {
+		if (matchingImageFile) {
 			matched.push({
 				csvData: row,
-				imageFile: matchingImageFile || null,
+				imageFile: matchingImageFile,
 				audioFile: matchingAudioFile || null,
 			});
 		} else {
