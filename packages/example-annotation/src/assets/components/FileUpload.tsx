@@ -11,6 +11,8 @@ declare module "react" {
 export default function FileUpload() {
   const files = FileContext.useContext()
 
+  if (files.matchedFiles.length > 0) return
+
   async function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
     if (e.target.files) {
       const uploadedFiles = Array.from(e.target.files)
@@ -25,9 +27,6 @@ export default function FileUpload() {
           )
           files.setMatchedFiles(matched)
           files.setUnmatchedFiles(unmatched)
-          if (unmatched.length > 0) {
-            files.setIsModalOpen(true)
-          }
         } catch (err) {
           console.error(err)
           alert("Error: Could not parse CSV file.")

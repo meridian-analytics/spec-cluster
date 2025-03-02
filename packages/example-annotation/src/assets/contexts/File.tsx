@@ -51,8 +51,6 @@ export type Context = {
     file: File,
     allFiles: File[],
   ) => Promise<[MatchedFile[], UnmatchedFile[]]>
-  isModalOpen: boolean
-  setIsModalOpen: React.Dispatch<React.SetStateAction<boolean>>
 }
 
 export type ProviderProps = {
@@ -71,10 +69,6 @@ const defaultContext: Context = {
   parseCSV: (file: File, allFiles: File[]) => {
     throw Error("parseCSV called outside of context provider")
   },
-  isModalOpen: false,
-  setIsModalOpen: () => {
-    throw Error("setIsModalOpen called outside of context provider")
-  },
 }
 
 const Context = React.createContext(defaultContext)
@@ -86,10 +80,6 @@ export const Provider = ({ children }: ProviderProps) => {
   const [unmatchedFiles, setUnmatchedFiles] = React.useState(
     defaultContext.unmatchedFiles,
   )
-  const [isModalOpen, setIsModalOpen] = React.useState(
-    defaultContext.isModalOpen,
-  )
-
   return (
     <Context.Provider
       value={{
@@ -98,8 +88,6 @@ export const Provider = ({ children }: ProviderProps) => {
         setMatchedFiles,
         setUnmatchedFiles,
         parseCSV,
-        isModalOpen,
-        setIsModalOpen,
       }}
     >
       {children}

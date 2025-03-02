@@ -3,12 +3,12 @@ import React from "react"
 import * as FileContext from "../contexts/File"
 
 export default function UnmatchedFilesModal() {
-  const { unmatchedFiles, isModalOpen, setIsModalOpen } =
-    FileContext.useContext()
-
+  const { unmatchedFiles, setUnmatchedFiles } = FileContext.useContext()
+  const isModalOpen = unmatchedFiles.length > 0
+  const onClose = () => setUnmatchedFiles([])
   const columnsToDisplay = ["id", "image", "audio"]
   return (
-    <M.Dialog open={isModalOpen} onClose={() => setIsModalOpen(false)}>
+    <M.Dialog open={isModalOpen} onClose={onClose}>
       <M.DialogTitle sx={{ color: "red" }}>Unmatched Files</M.DialogTitle>
       <M.DialogContent>
         <p>The following files were not found in the uploaded folder:</p>
@@ -37,7 +37,7 @@ export default function UnmatchedFilesModal() {
         </M.TableContainer>
       </M.DialogContent>
       <M.DialogActions>
-        <M.Button onClick={() => setIsModalOpen(false)} color="primary">
+        <M.Button onClick={onClose} color="primary">
           Close
         </M.Button>
       </M.DialogActions>
