@@ -4,26 +4,13 @@ import {
   Configurator,
   Focus,
   Interface,
+  RenderMode,
   Scene,
   Selection,
   UserData,
 } from "spec-cluster"
-import * as Z from "zod"
-import * as FileContext from "../contexts/File"
 
-const Spectrogram = Z.object({
-  filename: Z.string(),
-  dim1: Z.coerce.number(),
-  dim2: Z.coerce.number(),
-  dim3: Z.coerce.number(),
-  size: Z.number().optional().default(0.9),
-  color: Z.string().optional().default("Blue"),
-  width: Z.number().optional().default(5),
-  height: Z.number().optional().default(5),
-  label: Z.string().optional().default(""),
-  flocation: Z.string(),
-  shape: Z.string().optional().default("Sphere"),
-})
+import * as FileContext from "../contexts/File"
 
 export function Fallback(props: Reb.FallbackProps) {
   React.useEffect(() => {
@@ -42,35 +29,17 @@ export function Fallback(props: Reb.FallbackProps) {
   )
 }
 
-type ClusterProps = {
-  baseUrl?: string
-}
-
-export default function Cluster(props: ClusterProps) {
+export default function Cluster() {
   const { matchedFiles } = FileContext.useContext()
-  const data = matchedFiles.map(f => ({
-    filename: f.imageFile.name,
-    dim1: f.csvData.dim1,
-    dim2: f.csvData.dim2,
-    dim3: f.csvData.dim3,
-    size: 0.9,
-    /**
-     * Spectrogram.color: Hex code or English color name such as blue or red*/
-    color: "red",
-    width: 3,
-    height: 3,
-    label: f.csvData.label ?? "no label",
-    flocation: "test location",
-    shape: "Sphere",
-  }))
-  console.log("Userdata:", data)
+  // this is a hack to force the threejs to re-render when the context changes
+  const key = React.useMemo(() => JSON.stringify(matchedFiles), [matchedFiles])
   return (
-    <UserData.Provider key={JSON.stringify(data)} data={data}>
-      <Configurator.Provider>
+    <UserData.Provider key={key} data={matchedFiles}>
+      <Configurator.Provider renderMode={RenderMode.dot}>
         <Selection.Provider>
           <Focus.Provider>
-            <DemoScene baseUrl={props.baseUrl} />
-            <Interface />
+            <DemoScene />
+            <Interface xmax={10} />
           </Focus.Provider>
         </Selection.Provider>
       </Configurator.Provider>
@@ -78,13 +47,10 @@ export default function Cluster(props: ClusterProps) {
   )
 }
 
-function DemoScene(props: ClusterProps) {
-  const { spectrograms } = UserData.useContext()
+function DemoScene() {
   return (
     <div id="scene-container" style={{ width: "100%", height: "100vh" }}>
       <Scene
-        renderMode="dot"
-        spectrograms={Array.from(spectrograms.values())}
         controls={{
           minAzimuthAngle: -Math.PI / 4,
           maxAzimuthAngle: Math.PI / 4,
@@ -96,7 +62,6 @@ function DemoScene(props: ClusterProps) {
         onSpecClick={point => {
           console.log(point)
         }}
-        baseUrl={props.baseUrl}
       />
     </div>
   )

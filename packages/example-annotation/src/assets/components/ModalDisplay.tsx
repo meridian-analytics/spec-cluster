@@ -22,16 +22,17 @@ export default function UnmatchedFilesModal() {
               </M.TableRow>
             </M.TableHead>
             <M.TableBody>
-              {unmatchedFiles.map(file => {
-                const { id, image, audio } = file.csvData
-                return (
-                  <M.TableRow key={id}>
-                    <M.TableCell>{id}</M.TableCell>
-                    <M.TableCell>{image || "missing_image"}</M.TableCell>
-                    <M.TableCell>{audio || "missing_audio"}</M.TableCell>
-                  </M.TableRow>
-                )
-              })}
+              {unmatchedFiles.map(spec => (
+                <M.TableRow key={spec.id}>
+                  <M.TableCell>{spec.id}</M.TableCell>
+                  <M.TableCell>
+                    {spec.properties?.image || "missing_image"}
+                  </M.TableCell>
+                  <M.TableCell>
+                    {spec.properties?.audio || "missing_audio"}
+                  </M.TableCell>
+                </M.TableRow>
+              ))}
             </M.TableBody>
           </M.Table>
         </M.TableContainer>

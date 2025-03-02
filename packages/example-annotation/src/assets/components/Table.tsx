@@ -4,8 +4,7 @@ import * as FileContext from "../contexts/File"
 
 export default function Table() {
   const { matchedFiles } = FileContext.useContext()
-  const rows = matchedFiles.map(f => f.csvData)
-  if (!rows || rows.length === 0) {
+  if (matchedFiles.length == 0) {
     return <p>No data available</p>
   }
 
@@ -38,7 +37,7 @@ export default function Table() {
             </M.TableRow>
           </M.TableHead>
           <M.TableBody>
-            {rows.map((row, index) => (
+            {matchedFiles.map((row, index) => (
               <M.TableRow key={row.id ?? index}>
                 {columnsToDisplay.map(header => (
                   <M.TableCell key={header}>
