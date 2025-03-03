@@ -1,5 +1,4 @@
-// biome-ignore lint/style/useImportType: <explanation>
-import React, { ChangeEvent } from "react"
+import type * as React from "react"
 import * as FileContext from "../contexts/File"
 
 declare module "react" {
@@ -11,9 +10,7 @@ declare module "react" {
 export default function FileUpload() {
   const files = FileContext.useContext()
 
-  if (files.matchedFiles.length > 0) return
-
-  async function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
+  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     if (e.target.files) {
       const uploadedFiles = Array.from(e.target.files)
       const csvFile = uploadedFiles.find(file =>
@@ -40,8 +37,6 @@ export default function FileUpload() {
   }
 
   return (
-    <div className="space-y-2">
-      <input type="file" onChange={handleFileChange} webkitdirectory="true" />
-    </div>
+    <input type="file" onChange={handleFileChange} webkitdirectory="true" />
   )
 }
