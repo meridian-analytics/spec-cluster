@@ -2,10 +2,17 @@ import * as M from "@mui/material"
 import type { UserSpectrogram } from "../../types"
 import * as FileContext from "../contexts/File"
 
-export default function Table() {
+type TableProps = {
+  sx?: M.TableProps["sx"]
+}
+
+export default function Table(props: TableProps) {
   const { matchedFiles } = FileContext.useContext()
   return (
-    <M.TableContainer style={{ maxHeight: "40vh" }} component={M.Paper}>
+    <M.TableContainer
+      sx={{ maxHeight: "100%", ...props.sx }}
+      component={M.Paper}
+    >
       <M.Table stickyHeader>
         <M.TableHead>
           <M.TableRow>
