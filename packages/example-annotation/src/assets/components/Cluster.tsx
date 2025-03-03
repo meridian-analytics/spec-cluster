@@ -1,4 +1,3 @@
-import * as React from "react"
 import { Scene } from "spec-cluster"
 
 export default function Cluster() {

@@ -1,5 +1,4 @@
 import * as M from "@mui/material"
-import React from "react"
 import type { UserSpectrogram } from "../../types"
 import * as FileContext from "../contexts/File"
 
