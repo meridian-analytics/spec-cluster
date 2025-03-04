@@ -9,6 +9,7 @@ import {
 } from "spec-cluster"
 import Cluster from "./assets/components/Cluster"
 import FileUpload from "./assets/components/FileUpload"
+import SpectrogramGroups from "./assets/components/SpectrogramGroups"
 import Table from "./assets/components/Table"
 import UnmatchedFiles from "./assets/components/UnmatchedFiles"
 import * as FileContext from "./assets/contexts/File"
@@ -38,13 +39,41 @@ function Provider(props: { children: React.ReactNode }) {
   )
 }
 
+function Viewer() {
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "row",
+        height: "100%",
+      }}
+    >
+      <div
+        children={<SpectrogramGroups />}
+        style={{
+          boxShadow: "0 0 10px 0 rgba(0, 0, 0, 0.3)",
+          height: "100%",
+          width: "30vw",
+        }}
+      />
+      <div
+        children={<Cluster />}
+        style={{
+          flexGrow: 1,
+          height: "100%",
+        }}
+      />
+    </div>
+  )
+}
+
 function App() {
   const files = FileContext.useContext()
   const hasFiles = files.matchedFiles.length > 0
   return (
     <>
       <div
-        children={hasFiles ? <Cluster /> : <FileUpload />}
+        children={hasFiles ? <Viewer /> : <FileUpload />}
         style={{
           backgroundColor: "#fafafa",
           height: "60vh",

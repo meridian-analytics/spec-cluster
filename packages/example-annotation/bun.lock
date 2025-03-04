@@ -6,6 +6,7 @@
       "dependencies": {
         "@emotion/react": "^11.14.0",
         "@emotion/styled": "^11.14.0",
+        "@meridian-analytics/specviz": "^1.0.0-beta",
         "@mui/material": "^6.4.2",
         "papaparse": "^5.5.1",
         "react": "^18.3.1",
@@ -172,6 +173,8 @@
     "@jridgewell/sourcemap-codec": ["@jridgewell/sourcemap-codec@1.5.0", "", {}, "sha512-gv3ZRaISU3fjPAgNsriBRqGWQL6quFx04YMPW/zD8XMLsU32mhCCbfbO6KZFLjvYpCZ8zyDEgqsgf+PwPaM7GQ=="],
 
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.25", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-vNk6aEwybGtawWmy/PzwnGDOjCkLWSD2wqvjGGAgOAwCGWySYXfYoxt00IJkTF+8Lb57DwOb3Aa0o9CApepiYQ=="],
+
+    "@meridian-analytics/specviz": ["@meridian-analytics/specviz@1.0.0-beta", "", { "peerDependencies": { "react": "^18.3.1", "react-dom": "^18.3.1" } }, "sha512-AgTfGKieap6ZNxamsEHxwX3ykWV9VY/G4OXz8KRZy/fR3dduXRjseg8IH7fhsERiRiyUkHK47bmFNFm8TFMLrQ=="],
 
     "@mui/core-downloads-tracker": ["@mui/core-downloads-tracker@6.4.6", "", {}, "sha512-rho5Q4IscbrVmK9rCrLTJmjLjfH6m/NcqKr/mchvck0EIXlyYUB9+Z0oVmkt/+Mben43LMRYBH8q/Uzxj/c4Vw=="],
 

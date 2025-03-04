@@ -15,6 +15,7 @@
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
+    "@meridian-analytics/specviz": "^1.0.0-beta",
     "@mui/material": "^6.4.2",
     "papaparse": "^5.5.1",
     "react": "^18.3.1",
