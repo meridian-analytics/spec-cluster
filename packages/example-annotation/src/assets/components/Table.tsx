@@ -1,13 +1,13 @@
 import * as M from "@mui/material"
-import type { UserSpectrogram } from "../../types"
-import * as FileContext from "../contexts/File"
+import { UserData } from "spec-cluster"
+import type { UserProperties, UserSpectrogram } from "../../types"
 
 type TableProps = {
   sx?: M.TableProps["sx"]
 }
 
 export default function Table(props: TableProps) {
-  const { matchedFiles } = FileContext.useContext()
+  const userData = UserData.useContext<UserProperties>()
   return (
     <M.TableContainer
       sx={{ maxHeight: "100%", ...props.sx }}
@@ -17,13 +17,13 @@ export default function Table(props: TableProps) {
         <M.TableHead>
           <M.TableRow>
             <TableHeader children="ID" />
-            <TableHeader children="Label" />
             <TableHeader children="Reference" />
+            <TableHeader children="Label" />
             <TableHeader children="Comments" />
           </M.TableRow>
         </M.TableHead>
         <M.TableBody>
-          {matchedFiles.map(spec => (
+          {Array.from(userData.spectrograms.values(), spec => (
             <TableRow key={spec.id} spectrogram={spec} />
           ))}
         </M.TableBody>
@@ -46,15 +46,49 @@ function TableHeader(props: { children: string }) {
 }
 
 function TableRow(props: { spectrogram: UserSpectrogram }) {
+  const userData = UserData.useContext<UserProperties>()
+  console.log("label", props.spectrogram.label)
   return (
     <M.TableRow>
       <M.TableCell>{props.spectrogram.id}</M.TableCell>
-      <M.TableCell>{props.spectrogram.label || "unlabeled"}</M.TableCell>
       <M.TableCell>
-        {props.spectrogram.properties?.reference ? "Yes" : "No"}
+        <M.Checkbox checked={props.spectrogram.properties.reference} disabled />
       </M.TableCell>
       <M.TableCell>
-        {props.spectrogram.properties?.comments || "..."}
+        <M.Select
+          displayEmpty
+          size="small"
+          value={props.spectrogram.label}
+          onChange={e =>
+            userData.updateSpectrogram(props.spectrogram.id, spec => ({
+              ...spec,
+              label: e.target.value,
+            }))
+          }
+        >
+          <M.MenuItem value="">
+            <em>Unlabeled</em>
+          </M.MenuItem>
+          <M.MenuItem value="thing">Thing</M.MenuItem>
+          <M.MenuItem value="stuff">Stuff</M.MenuItem>
+          <M.MenuItem value="object">Object</M.MenuItem>
+        </M.Select>
+      </M.TableCell>
+      <M.TableCell>
+        <M.TextField
+          placeholder="comment"
+          size="small"
+          value={props.spectrogram.properties.comments}
+          onChange={e =>
+            userData.updateSpectrogramProperties(
+              props.spectrogram.id,
+              props => ({
+                ...props,
+                comments: e.target.value,
+              }),
+            )
+          }
+        />
       </M.TableCell>
     </M.TableRow>
   )
