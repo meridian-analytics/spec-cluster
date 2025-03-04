@@ -139,7 +139,7 @@ function Visualizer() {
           "y spec"
           ". x"
         `,
-        height: "20vh",
+        height: "24vh",
         marginBottom: "1rem",
         padding: "1rem",
         width: "30vw",

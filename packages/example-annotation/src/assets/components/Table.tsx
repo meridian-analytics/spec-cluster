@@ -13,7 +13,7 @@ export default function Table(props: TableProps) {
       sx={{ maxHeight: "100%", ...props.sx }}
       component={M.Paper}
     >
-      <M.Table stickyHeader>
+      <M.Table stickyHeader size="small">
         <M.TableHead>
           <M.TableRow>
             <TableHeader children="ID" />
