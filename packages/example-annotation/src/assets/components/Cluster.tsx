@@ -18,14 +18,52 @@ import * as FileContext from "../contexts/File"
 /** when a point's label or id is written beside it in the scene */
 type Show = "always" | "selected" | "never"
 
-/** for references, and for the other points */
-type ShowBoth = { references: Show; others: Show }
+/** a setting for references, and for the other points */
+type Both<T> = { references: T; others: T }
 
-const SHOW: [Show, string][] = [
+/** a dropdown's choices: each value and its name */
+type Choices<T> = [value: T, name: string][]
+
+const SHOW: Choices<Show> = [
   ["always", "always"],
   ["selected", "when selected"],
   ["never", "never"],
 ]
+
+/** a point's colour: the taxonomy's colour for its label, when it has one */
+const BY_LABEL = "label"
+
+/** the colour of a point whose label has none, or that has no label */
+const PLAIN: Both<string> = { references: "#a855f7", others: "dodgerblue" }
+
+const COLORS: Choices<string> = [
+  ["#a855f7", "purple"],
+  ["dodgerblue", "blue"],
+  ["#14b8a6", "teal"],
+  ["#22c55e", "green"],
+  ["#ef4444", "red"],
+  ["#ec4899", "pink"],
+  ["#9ca3af", "grey"],
+]
+
+const SHAPES: Choices<ShapeType> = [
+  [ShapeType.pyramid, "pyramid"],
+  [ShapeType.sphere, "sphere"],
+]
+
+/** how the points are drawn */
+type Look = {
+  size: Both<number>
+  /** a colour, or BY_LABEL */
+  color: Both<string>
+  shape: Both<ShapeType>
+}
+
+const LOOK: Look = {
+  size: { references: 0.8, others: 0.3 },
+  color: { references: BY_LABEL, others: BY_LABEL },
+  shape: { references: ShapeType.pyramid, others: ShapeType.sphere },
+}
 
 type ClusterProps = {
   /** the points the viewers show: their outlines blink */
@@ -33,18 +71,19 @@ type ClusterProps = {
 }
 
 /**
- * the matched files as points: references are pyramids. A point takes its
- * label's colour, when the taxonomy gives one; otherwise references are
- * magenta and the rest blue. Selected points are outlined, and the outlines of the ones in the viewers blink
+ * the matched files as points: by default references are pyramids and the
+ * rest spheres, in the colour of their label, or purple and blue without
+ * one; the settings change the size, colour and shape of each kind. Selected points are outlined, and the outlines of the ones in the viewers blink
  */
 export default function Cluster(props: ClusterProps) {
   const files = FileContext.useContext()
   const selection = Selection.useContext()
-  const [showLabels, setShowLabels] = React.useState<ShowBoth>({
+  const [look, setLook] = React.useState(LOOK)
+  const [showLabels, setShowLabels] = React.useState<Both<Show>>({
     references: "always",
     others: "selected",
   })
-  const [showIds, setShowIds] = React.useState<ShowBoth>({
+  const [showIds, setShowIds] = React.useState<Both<Show>>({
     references: "always",
     others: "selected",
   })
@@ -71,9 +110,13 @@ export default function Cluster(props: ClusterProps) {
               const reference = file.properties.reference
               const selected = selection.selection.has(file.id)
               const kind = reference ? "references" : "others"
-              const color = files.taxonomy.options.find(
-                o => o.value == file.label,
-              )?.color
+              // coloured by label, a point without a label's colour keeps
+              // its kind's default
+              const color =
+                look.color[kind] == BY_LABEL
+                  ? (files.taxonomy.options.find(o => o.value == file.label)
+                      ?.color ?? PLAIN[kind])
+                  : look.color[kind]
               const shows = (show: Show) =>
                 show == "always" || (show == "selected" && selected)
               // the id, the label, or both; a point without a label has
@@ -92,9 +135,10 @@ export default function Cluster(props: ClusterProps) {
                 >
                   <Shape
                     blink={props.shown.includes(file.id)}
-                    color={color ?? (reference ? "magenta" : "dodgerblue")}
+                    color={color}
                     selected={selected}
-                    shape={reference ? ShapeType.pyramid : ShapeType.sphere}
+                    shape={look.shape[kind]}
+                    size={look.size[kind]}
                   />
                   {text && <Label>{text}</Label>}
                 </Point>
@@ -104,7 +148,13 @@ export default function Cluster(props: ClusterProps) {
         </Scene>
         <aside>
           <ViewControls
+            colors={[
+              [BY_LABEL, `by ${files.taxonomy.name.toLowerCase()}`],
+              ...COLORS,
+            ]}
             labelName={files.taxonomy.name}
+            look={look}
+            setLook={setLook}
             setShowIds={setShowIds}
             setShowLabels={setShowLabels}
             showIds={showIds}
@@ -116,21 +166,26 @@ export default function Cluster(props: ClusterProps) {
   )
 }
 
-/**
- * the camera's zoom, the axes' scale and which points are named, over the
- * scene's corner. Closed, it is a gear button in the same place
- */
-function ViewControls(props: {
+type SettingsProps = {
+  colors: Choices<string>
   /** what a label is called in this dataset */
   labelName: string
-  setShowIds: (show: ShowBoth) => void
-  setShowLabels: (show: ShowBoth) => void
-  showIds: ShowBoth
-  showLabels: ShowBoth
-}) {
+  look: Look
+  setLook: (look: Look) => void
+  setShowIds: (show: Both<Show>) => void
+  setShowLabels: (show: Both<Show>) => void
+  showIds: Both<Show>
+  showLabels: Both<Show>
+}
+
+/**
+ * the camera's zoom, the axes' scale, how the points are drawn and which
+ * are named, over the scene's corner. Closed, it is a gear button in the same place
+ */
+function ViewControls(props: SettingsProps) {
   const camera = Camera.useContext()
   const scale = Scale.useContext()
-  const [open, setOpen] = React.useState(true)
+  const [open, setOpen] = React.useState(false)
   if (!open)
     return (
       <button
@@ -167,50 +222,97 @@ function ViewControls(props: {
           />
         </legend>
         <Camera.Zoom />
-        <Scale.Slider axis="x" max={10} />
-        <Scale.Slider axis="y" />
-        <Scale.Slider axis="z" />
+        <Scale.Slider axis="x" max={10} min={0.1} />
+        <Scale.Slider axis="y" max={10} min={0.1} />
+        <Scale.Slider axis="z" max={10} min={0.1} />
       </fieldset>
-      <ShowOptions
-        legend={`Show ${props.labelName.toLowerCase()}`}
-        onChange={props.setShowLabels}
-        value={props.showLabels}
-      />
-      <ShowOptions
-        legend="Show IDs"
-        onChange={props.setShowIds}
-        value={props.showIds}
-      />
+      <KindSettings {...props} kind="references" legend="References" />
+      <KindSettings {...props} kind="others" legend="Non-references" />
     </div>
   )
 }
 
-/** when to name the references, and when the other points */
-function ShowOptions(props: {
-  legend: string
-  onChange: (value: ShowBoth) => void
-  value: ShowBoth
-}) {
-  const select = (kind: keyof ShowBoth, name: string) => (
-    <label>
-      {name}
-      <select
-        onChange={e =>
-          props.onChange({ ...props.value, [kind]: e.target.value as Show })
+/**
+ * the settings of one kind of point, the references or the rest: how they
+ * are drawn, and when their label and id are written beside them
+ */
+function KindSettings(
+  props: SettingsProps & { kind: keyof Both<unknown>; legend: string },
+) {
+  const { kind, look } = props
+  const size = look.size[kind]
+  return (
+    <fieldset className="group options">
+      <legend>{props.legend}</legend>
+      <label className="spec-cluster-scale-slider">
+        <span>Size</span>
+        <input
+          max={1}
+          min={0.1}
+          onChange={e =>
+            props.setLook({
+              ...look,
+              size: { ...look.size, [kind]: e.target.valueAsNumber },
+            })
+          }
+          step={0.05}
+          type="range"
+          value={size}
+        />
+        <output>{size.toFixed(2)}</output>
+      </label>
+      <Option
+        choices={props.colors}
+        name="Colour"
+        onChange={color =>
+          props.setLook({ ...look, color: { ...look.color, [kind]: color } })
         }
-        value={props.value[kind]}
+        value={look.color[kind]}
+      />
+      <Option
+        choices={SHAPES}
+        name="Shape"
+        onChange={shape =>
+          props.setLook({ ...look, shape: { ...look.shape, [kind]: shape } })
+        }
+        value={look.shape[kind]}
+      />
+      <Option
+        choices={SHOW}
+        name={`Show ${props.labelName}`}
+        onChange={show =>
+          props.setShowLabels({ ...props.showLabels, [kind]: show })
+        }
+        value={props.showLabels[kind]}
+      />
+      <Option
+        choices={SHOW}
+        name="Show ID"
+        onChange={show => props.setShowIds({ ...props.showIds, [kind]: show })}
+        value={props.showIds[kind]}
+      />
+    </fieldset>
+  )
+}
+
+/** a named dropdown */
+function Option<T extends string>(props: {
+  choices: Choices<T>
+  name: string
+  onChange: (value: T) => void
+  value: T
+}) {
+  return (
+    <label>
+      {props.name}
+      <select
+        onChange={e => props.onChange(e.target.value as T)}
+        value={props.value}
       >
-        {SHOW.map(([value, text]) => (
+        {props.choices.map(([value, text]) => (
           <option children={text} key={value} value={value} />
         ))}
       </select>
     </label>
-  )
-  return (
-    <fieldset className="group options">
-      <legend>{props.legend}</legend>
-      {select("references", "References")}
-      {select("others", "Non-references")}
-    </fieldset>
   )
 }

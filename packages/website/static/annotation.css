@@ -242,7 +242,8 @@
 }
 
 /* a section of the settings: a heading, then its controls. In .options,
-   a row per choice with its name on the left and its dropdown on the right */
+   a row per choice with its name on the left and its dropdown on the
+   right; a slider among them keeps its own layout */
 
 .annotation-app .group {
   border: none;
@@ -279,15 +280,19 @@
   text-decoration: underline;
 }
 
-.annotation-app .group.options > label {
+.annotation-app .group.options > label:not(.spec-cluster-scale-slider) {
   align-items: center;
   display: flex;
   gap: 0.5rem;
   justify-content: space-between;
 }
 
+/* compact: the settings hold many dropdowns in a narrow column */
 .annotation-app .group.options select {
+  border-radius: 4px;
   flex: none;
+  font-size: 0.85em;
+  padding: 0.1rem 0.3rem;
 }
 
 /* the points table scrolls inside its panel */

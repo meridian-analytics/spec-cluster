@@ -750,7 +750,7 @@ const config = {
         value: "S1",
         name: "S1 · common in J pod",
         group: SRKW,
-        color: "#f59e0b",
+        color: "#ec4899",
       },
       { value: "S4", name: "S4 · goose honk", group: SRKW, color: "#22c55e" },
       {

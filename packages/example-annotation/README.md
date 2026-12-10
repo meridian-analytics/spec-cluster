@@ -17,7 +17,7 @@ The application opens a folder. For an example, a synthetic set of killer whale 
   "label": {
     "name": "Call",
     "options": [
-      { "value": "S1", "name": "S1 · common in J pod", "group": "SRKW calls", "color": "#f59e0b" },
+      { "value": "S1", "name": "S1 · common in J pod", "group": "SRKW calls", "color": "#ec4899" },
       { "value": "noise" }
     ]
   }
