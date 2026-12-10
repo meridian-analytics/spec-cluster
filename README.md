@@ -10,10 +10,11 @@
 
 ## <a name="examples"></a> examples
 
-This repo contains two example packages to demostrate various features and configurations of SpecCluster.
+This repo contains three example packages to demostrate various features and configurations of SpecCluster.
 
 * `example-spec-visualization`
 * `example-shape-visualization`
+* `example-annotation` — annotate spectrograms in a cluster; see its [readme](packages/example-annotation/README.md), it runs with `bun run dev`
 
 
 To run the examples, change to the package's directory, install the dependecies, and run the `start` script.
