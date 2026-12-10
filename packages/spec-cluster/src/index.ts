@@ -1,4 +1,3 @@
-export { Interface, type InterfaceProps } from "./interface"
 export {
   Image,
   type ImageProps,

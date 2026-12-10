@@ -10,7 +10,7 @@
  * spec-cluster's style.css.
  * Markup: <aside> for the column of controls over the scene, <footer> for
  * the strip along the bottom, .panel for a surface, <header> for a panel's
- * heading row, label.field for a named form control, role="toolbar" for a
+ * heading row, <fieldset class="panel"> with a <legend> for a named group, label.field for a named form control, role="toolbar" for a
  * row of buttons, aria-pressed for toggles, .mono for numbers.
  */
 
@@ -29,7 +29,7 @@
   --ex-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* the scene's sliders follow the example's accent */
-  --spec-cluster-interface-accent: var(--ex-accent);
+  --spec-cluster-slider-accent: var(--ex-accent);
 
   box-sizing: border-box;
   color: var(--ex-text);
@@ -92,6 +92,24 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+}
+
+/* a named group of controls */
+.spec-cluster-example fieldset.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  min-inline-size: 0;
+}
+
+/* floated, a legend is an ordinary child: a heading inside the panel, not a
+   caption set into its border */
+.spec-cluster-example fieldset.panel > legend {
+  float: left;
+  font-weight: 600;
+  padding: 0;
+  width: 100%;
 }
 
 .spec-cluster-example .mono {

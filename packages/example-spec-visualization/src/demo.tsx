@@ -1,14 +1,6 @@
 import * as React from "react"
 import type * as Reb from "react-error-boundary"
-import {
-  Controls,
-  Image,
-  Interface,
-  Lights,
-  Point,
-  Scale,
-  Scene,
-} from "spec-cluster"
+import { Controls, Image, Lights, Point, Scale, Scene } from "spec-cluster"
 import * as Z from "zod"
 import data from "../../data/small.json"
 import FocusModal from "./FocusModal"
@@ -82,7 +74,12 @@ export function SpecDemoApp(props: SpecDemoAppProps) {
           ))}
         </Scene>
         <aside>
-          <Interface className="panel" />
+          <fieldset className="panel">
+            <legend>Scale Axes</legend>
+            <Scale.Slider axis="x" />
+            <Scale.Slider axis="y" />
+            <Scale.Slider axis="z" />
+          </fieldset>
         </aside>
         {focused && (
           <FocusModal

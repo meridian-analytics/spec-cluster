@@ -2,7 +2,6 @@ import * as React from "react"
 import type * as Reb from "react-error-boundary"
 import {
   Controls,
-  Interface,
   Label,
   Lights,
   Point,
@@ -86,7 +85,12 @@ function Demo() {
         </Select>
       </Scene>
       <aside>
-        <Interface className="panel" />
+        <fieldset className="panel">
+          <legend>Scale Axes</legend>
+          <Scale.Slider axis="x" />
+          <Scale.Slider axis="y" />
+          <Scale.Slider axis="z" />
+        </fieldset>
         {selection.selection.size >= 1 && <MultiSelectEditor />}
       </aside>
       <TableView />

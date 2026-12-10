@@ -107,11 +107,11 @@ The Scene component renders the spectrograms as spheres (default shape) in a 3D 
 Users can modify these controls to suit their preferences for how they interact with the 3D environment.
 
 
-### Configurator Context & Interface Component
+### Scale Context & Scale.Slider
 
-The configurator context works with the interface component to allow users to adjust the position of the spectrograms in the 3D space using sliders. These sliders modify the x, y, and z axes.
+The `Scale` context holds a factor for each axis, and every point's position is multiplied by it. The sliders in the example are `Scale.Slider` components, one per axis.
 
-For more details, refer to the [Configurator context](../modules/contexts/configurator.md) and [Interface component](../modules/components/interface.md) documentation.
+For more details, refer to the [Scale.Slider](../modules/components/scale-slider.md) documentation.
 
 
 ### Error Handling

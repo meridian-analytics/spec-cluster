@@ -15,7 +15,7 @@ To restyle spec-cluster, override the tokens on `:root` or on any ancestor eleme
 
 ```css
 :root {
-  --spec-cluster-interface-accent: hotpink;
+  --spec-cluster-slider-accent: hotpink;
   --spec-cluster-label-color: gold;
 }
 ```
@@ -28,22 +28,23 @@ To restyle spec-cluster, override the tokens on `:root` or on any ancestor eleme
 | `--spec-cluster-label-font` | Label text (CSS `font` shorthand) |
 | `--spec-cluster-selection-fill` | Fill of the box dragged by Select |
 | `--spec-cluster-selection-stroke` | Outline of the box dragged by Select |
-| `--spec-cluster-interface-accent` | Interface's slider thumbs and tracks |
-| `--spec-cluster-interface-gap` | Gap between Interface's rows and columns |
+| `--spec-cluster-slider-accent` | Scale.Slider's thumb and track |
+| `--spec-cluster-slider-gap` | Gap between Scale.Slider's name, input and value |
+| `--spec-cluster-slider-label-width` | Width of Scale.Slider's name column |
 
 ## Dark mode
 
-`style.css` ships dark values for the label and accent tokens. They apply when `<html data-theme="dark">` is set (as Docusaurus does), or when the system prefers dark and no `data-theme="light"` is set.
+`style.css` ships dark values for the label, selection and slider accent tokens. They apply when `<html data-theme="dark">` is set (as Docusaurus does), or when the system prefers dark and no `data-theme="light"` is set.
 
 ## Class names
 
-A `className` prop on `Scene` or `Interface` is added to its root's class.
+A `className` prop on `Scene`, `Label` or `Scale.Slider` is added to its root's class.
 
 ```css
 .scene            /* Scene root <div>, around the <canvas> */
 .scene-label      /* a Label: HTML over the scene, at a point */
 .scene-selection  /* the box dragged by Select */
-.interface        /* Interface root <fieldset> */
+.scale-slider     /* Scale.Slider root <label> */
 ```
 
-`Interface` has no position or background of its own, and `Scene` fills its container. Layout is the application's choice.
+`Scene` fills its container, and a `Scale.Slider` fills the width it is given. Layout is the application's choice.

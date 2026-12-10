@@ -1,6 +1,6 @@
 import React from "react"
 import * as ReactErrorBoundary from "react-error-boundary"
-import { Interface, Scale, Selection } from "spec-cluster"
+import { Scale, Selection } from "spec-cluster"
 import Cluster from "./assets/components/Cluster"
 import FileUpload from "./assets/components/FileUpload"
 import SpectrogramGroups from "./assets/components/SpectrogramGroups"
@@ -33,7 +33,12 @@ function App() {
       <div className="cluster">
         <Cluster />
         <aside>
-          <Interface className="panel" xmax={10} />
+          <fieldset className="panel">
+            <legend>Scale Axes</legend>
+            <Scale.Slider axis="x" max={10} />
+            <Scale.Slider axis="y" />
+            <Scale.Slider axis="z" />
+          </fieldset>
         </aside>
       </div>
       <Table />

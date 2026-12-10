@@ -4,7 +4,7 @@
     * [spec](#spec)
     * [shape](#shape)
     * [scene](#scene)
-    * [interface](#interface)
+    * [Scale.Slider](#interface)
 * [contexts](#contexts)
     * [user-data](#user-data)
     * [selection](#selection)
@@ -258,17 +258,21 @@ Below is an example of how it is used in the spec visualization demo.
 />
 ```
 
-## <a name="interface"></a> interface
-The `Interface` component provides sliders for the scale of the three axes (x, y, and z). It integrates with the `Configurator` context to manage the scale states.
+## <a name="interface"></a> Scale.Slider
+`Scale.Slider` is a slider for the scale of one axis (x, y or z). It reads and updates the `Scale` context.
 
 #### Usage
-Import the default stylesheet once, then include `Interface` in your component tree. It renders a `<fieldset class="interface">` with native range inputs and has no position or background of its own; style it with the `className` prop or the `--spec-cluster-*` tokens in `style.css`.
+Import the default stylesheet once, then render the sliders inside a `Scale.Provider`, grouped by your own markup. Each renders a `<label class="scale-slider">` with a native range input; style it with the `className` prop or the `--spec-cluster-*` tokens in `style.css`.
 
 ```tsx
-import { Interface } from "spec-cluster"
+import { Scale } from "spec-cluster"
 import "spec-cluster/style.css"
 
-<Interface className="my-panel" xmax={10} />
+<Scale.Provider>
+  <Scale.Slider axis="x" max={10} />
+  <Scale.Slider axis="y" />
+  <Scale.Slider axis="z" />
+</Scale.Provider>
 ```
 
 <small>[back to top](#top)</small>

@@ -1,5 +1,7 @@
 import * as React from "react"
 
+export type Axis = "x" | "y" | "z"
+
 /** a factor for each axis: every Point's position is multiplied by it */
 export type Context = {
   x: number
@@ -50,4 +52,40 @@ export function Provider(props: ProviderProps) {
 
 export function useContext(): Context {
   return React.useContext(Context)
+}
+
+export type SliderProps = {
+  axis: Axis
+  className?: string // added to "scale-slider"
+  label?: string // default: "x-axis", "y-axis" or "z-axis"
+  max?: number // default: 5
+  min?: number // default: 1
+  step?: number // default: 0.01
+  style?: React.CSSProperties
+}
+
+/** a slider for one axis's factor: its name, a range input and the value */
+export function Slider(props: SliderProps) {
+  const scale = useContext()
+  const setValue = { x: scale.setX, y: scale.setY, z: scale.setZ }[props.axis]
+  const value = scale[props.axis]
+  return (
+    <label
+      className={
+        props.className ? `scale-slider ${props.className}` : "scale-slider"
+      }
+      style={props.style}
+    >
+      <span>{props.label ?? `${props.axis}-axis`}</span>
+      <input
+        max={props.max ?? 5}
+        min={props.min ?? 1}
+        onChange={e => setValue(e.target.valueAsNumber)}
+        step={props.step ?? 0.01}
+        type="range"
+        value={value}
+      />
+      <output>{value.toFixed(2)}</output>
+    </label>
+  )
 }
