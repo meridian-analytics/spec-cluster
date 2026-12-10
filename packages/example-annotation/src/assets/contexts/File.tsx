@@ -1,6 +1,5 @@
 import Papa from "papaparse"
 import * as React from "react"
-import { ShapeType } from "spec-cluster"
 import * as Z from "zod"
 import type { UserSpectrogram } from "../../types"
 
@@ -29,6 +28,11 @@ export type Context = {
   setUnmatchedFiles: React.Dispatch<
     React.SetStateAction<Context["unmatchedFiles"]>
   >
+  /** edits one matched file, e.g. its label or comments */
+  updateFile: (
+    id: UserSpectrogram["id"],
+    update: (file: UserSpectrogram) => UserSpectrogram,
+  ) => void
   parseCSV: (file: File, allFiles: File[]) => Promise<ParseResult>
 }
 
@@ -45,6 +49,9 @@ const defaultContext: Context = {
   setUnmatchedFiles: () => {
     throw Error("setUnmatchedFiles called outside of context provider")
   },
+  updateFile: () => {
+    throw Error("updateFile called outside of context provider")
+  },
   parseCSV: () => {
     throw Error("parseCSV called outside of context provider")
   },
@@ -59,6 +66,9 @@ export const Provider = ({ children }: ProviderProps) => {
   const [unmatchedFiles, setUnmatchedFiles] = React.useState(
     defaultContext.unmatchedFiles,
   )
+  const updateFile: Context["updateFile"] = (id, update) => {
+    setMatchedFiles(files => files.map(f => (f.id == id ? update(f) : f)))
+  }
   return (
     <Context.Provider
       value={{
@@ -66,6 +76,7 @@ export const Provider = ({ children }: ProviderProps) => {
         unmatchedFiles,
         setMatchedFiles,
         setUnmatchedFiles,
+        updateFile,
         parseCSV,
       }}
     >
@@ -100,8 +111,6 @@ function matchFiles(csvData: Csv, allFiles: File[]): ParseResult {
         image: matchingImageFile,
         audio: matchingAudioFile,
         label: row.label,
-        shape: row.reference ? ShapeType.pyramid : ShapeType.sphere,
-        color: row.reference ? "magenta" : "dodgerblue",
         properties: {
           lineNumber: index + 2, // 1-based, plus 1 for header
           image: row.image,

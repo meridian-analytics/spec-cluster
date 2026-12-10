@@ -2,18 +2,18 @@
 sidebar_position: 4
 title: Interface
 ---
-The Interface component provides sliders for the scale of the three axes (x, y and z). It reads and updates the **configurator** context, so the scene follows the sliders as they move.
+The Interface component provides sliders for the scale of the three axes (x, y and z). It reads and updates the `Scale` context, so every `Point` follows the sliders as they move.
 
 ### Usage
-Import the default stylesheet once, then render `Interface` inside a `Configurator.Provider`.
+Import the default stylesheet once, then render `Interface` inside a `Scale.Provider`.
 
 ```tsx
-import { Configurator, Interface } from "spec-cluster"
+import { Interface, Scale } from "spec-cluster"
 import "spec-cluster/style.css"
 
-<Configurator.Provider>
+<Scale.Provider>
   <Interface xmax={10} />
-</Configurator.Provider>
+</Scale.Provider>
 ```
 
 ### Props

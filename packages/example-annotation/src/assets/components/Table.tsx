@@ -1,9 +1,10 @@
-import { Selection, UserData } from "spec-cluster"
-import type { UserProperties, UserSpectrogram } from "../../types"
+import { Selection } from "spec-cluster"
+import type { UserSpectrogram } from "../../types"
+import * as FileContext from "../contexts/File"
 
 /** every point in the cluster, with its editable label and comments */
 export default function Table() {
-  const userData = UserData.useContext<UserProperties>()
+  const files = FileContext.useContext()
   return (
     <div className="panel table-wrap">
       <table>
@@ -16,7 +17,7 @@ export default function Table() {
           </tr>
         </thead>
         <tbody>
-          {Array.from(userData.spectrograms.values(), spec => (
+          {files.matchedFiles.map(spec => (
             <TableRow key={spec.id} spectrogram={spec} />
           ))}
         </tbody>
@@ -26,7 +27,7 @@ export default function Table() {
 }
 
 function TableRow(props: { spectrogram: UserSpectrogram }) {
-  const userData = UserData.useContext<UserProperties>()
+  const files = FileContext.useContext()
   const selection = Selection.useContext()
   const spec = props.spectrogram
   return (
@@ -44,7 +45,7 @@ function TableRow(props: { spectrogram: UserSpectrogram }) {
         <select
           aria-label="Label"
           onChange={e =>
-            userData.updateSpectrogram(spec.id, prev => ({
+            files.updateFile(spec.id, prev => ({
               ...prev,
               label: e.target.value,
             }))
@@ -61,9 +62,9 @@ function TableRow(props: { spectrogram: UserSpectrogram }) {
         <input
           aria-label="Comments"
           onChange={e =>
-            userData.updateSpectrogramProperties(spec.id, prev => ({
+            files.updateFile(spec.id, prev => ({
               ...prev,
-              comments: e.target.value,
+              properties: { ...prev.properties, comments: e.target.value },
             }))
           }
           placeholder="comment"

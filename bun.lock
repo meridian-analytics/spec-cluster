@@ -81,9 +81,6 @@
     "packages/spec-cluster": {
       "name": "spec-cluster",
       "version": "0.1.0",
-      "dependencies": {
-        "spec-cluster-utils": "workspace:*",
-      },
       "devDependencies": {
         "@biomejs/biome": "^2.6.7",
         "@react-three/drei": "^10.7.9",

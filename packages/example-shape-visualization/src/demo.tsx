@@ -1,44 +1,20 @@
 import * as React from "react"
 import type * as Reb from "react-error-boundary"
-import type { Spectrogram } from "spec-cluster"
 import {
-  ClickMode,
-  Configurator,
+  Controls,
   Interface,
-  RenderMode,
+  Label,
+  Lights,
+  Point,
+  Scale,
   Scene,
+  Select,
   Selection,
-  UserData,
+  Shape,
 } from "spec-cluster"
-import * as Z from "zod"
-import data from "../../data/small.json"
+import * as Data from "./data"
 import MultiSelectEditor from "./MultiSelectEditor"
 import TableView from "./TableView"
-
-export type UserSpectrogram = Spectrogram<UserProperties>
-
-export type UserProperties = {
-  flocation: string
-}
-
-const JsonRow = Z.object({
-  id: Z.string(),
-  dim1: Z.coerce.number(),
-  dim2: Z.coerce.number(),
-  dim3: Z.coerce.number(),
-  properties: Z.object({
-    flocation: Z.string(),
-  }).optional(),
-}).transform(
-  (row): UserSpectrogram => ({
-    ...row,
-    image: `${row.id}.png`,
-    audio: `${row.id}.wav`,
-    properties: row.properties ?? { flocation: "unknown" },
-  }),
-)
-
-const JsonData = Z.array(JsonRow)
 
 export function Fallback(props: Reb.FallbackProps) {
   React.useEffect(() => {
@@ -62,34 +38,53 @@ export function Fallback(props: Reb.FallbackProps) {
 }
 
 export function DemoApp() {
-  const parsedData = React.useMemo(() => JsonData.parse(data), [])
   return (
-    <UserData.Provider data={parsedData}>
-      <Configurator.Provider renderMode={RenderMode.dot}>
+    <Data.Provider>
+      <Scale.Provider>
         <Selection.Provider>
-          <ClickMode.Provider>
-            <DemoScene />
-          </ClickMode.Provider>
+          <Demo />
         </Selection.Provider>
-      </Configurator.Provider>
-    </UserData.Provider>
+      </Scale.Provider>
+    </Data.Provider>
   )
 }
 
-function DemoScene() {
+function Demo() {
+  const data = Data.useContext()
   const selection = Selection.useContext()
   return (
     <div className="spec-cluster-example">
-      <Scene
-        controls={{
-          minAzimuthAngle: -Math.PI / 4,
-          maxAzimuthAngle: Math.PI / 4,
-          minPolarAngle: Math.PI / 6,
-          maxPolarAngle: Math.PI - Math.PI / 6,
-          maxDistance: 120,
-          minDistance: 5,
-        }}
-      />
+      <Scene onPointerMissed={selection.clearSelection}>
+        <Lights />
+        <Controls
+          maxAzimuthAngle={Math.PI / 4}
+          maxDistance={120}
+          maxPolarAngle={Math.PI - Math.PI / 6}
+          minAzimuthAngle={-Math.PI / 4}
+          minDistance={5}
+          minPolarAngle={Math.PI / 6}
+        />
+        <Select onSelect={selection.updateSelection}>
+          {Array.from(data.rows.values(), row => {
+            const selected = selection.selection.has(row.id)
+            return (
+              <Point
+                id={row.id}
+                key={row.id}
+                position={[row.dim1, row.dim2, row.dim3]}
+              >
+                <Shape
+                  color={row.color}
+                  selected={selected}
+                  shape={row.shape}
+                  size={row.size}
+                />
+                {selected && row.label && <Label>{row.label}</Label>}
+              </Point>
+            )
+          })}
+        </Select>
+      </Scene>
       <aside>
         <Interface className="panel" />
         {selection.selection.size >= 1 && <MultiSelectEditor />}

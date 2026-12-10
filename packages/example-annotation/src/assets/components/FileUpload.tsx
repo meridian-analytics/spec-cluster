@@ -36,7 +36,12 @@ export default function FileUpload() {
       <p className="muted">
         Choose a folder that holds a CSV file and the images and audio it lists.
       </p>
-      <input onChange={handleFileChange} type="file" webkitdirectory />
+      <input
+        onChange={handleFileChange}
+        type="file"
+        // React warns about `true`: the attribute is not in its boolean list
+        webkitdirectory=""
+      />
     </div>
   )
 }

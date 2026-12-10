@@ -1,21 +1,24 @@
+export { Interface, type InterfaceProps } from "./interface"
 export {
-  default as Interface,
-  type InterfaceProps,
-} from "./components/Interface"
-
-export {
-  default as Scene,
-  type SceneProps,
-} from "./components/Scene"
-
-export {
-  RenderMode,
+  Image,
+  type ImageProps,
+  Label,
+  type LabelProps,
+  Point,
+  type PointProps,
+  Shape,
+  type ShapeProps,
   ShapeType,
-  type Spectrogram,
-  type SpectrogramProperties,
-} from "./components/Spectrogram"
-export * as ClickMode from "./contexts/ClickMode"
-export * as Configurator from "./contexts/Configurator"
-export * as Focus from "./contexts/Focus"
-export * as Selection from "./contexts/Selection"
-export * as UserData from "./contexts/UserData"
+} from "./point"
+export * as Scale from "./scale"
+export {
+  Controls,
+  type ControlsProps,
+  Lights,
+  type LightsProps,
+  Scene,
+  type SceneProps,
+  Select,
+  type SelectProps,
+} from "./scene"
+export * as Selection from "./selection"

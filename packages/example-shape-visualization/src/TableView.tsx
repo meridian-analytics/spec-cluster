@@ -1,12 +1,12 @@
-import { Selection, UserData } from "spec-cluster"
-import type { UserProperties } from "./demo"
+import { Selection } from "spec-cluster"
+import * as Data from "./data"
 
 export default function TableView() {
-  const userData = UserData.useContext<UserProperties>()
+  const data = Data.useContext()
   const selection = Selection.useContext()
   const selected = Array.from(selection.selection, id =>
-    userData.spectrograms.get(id),
-  ).filter(spectrogram => spectrogram != null)
+    data.rows.get(id),
+  ).filter(row => row != null)
   return (
     <footer className="panel table-wrap">
       <table>
@@ -29,15 +29,15 @@ export default function TableView() {
               </td>
             </tr>
           ) : (
-            selected.map(spectrogram => (
-              <tr key={spectrogram.id}>
-                <td>{spectrogram.id}</td>
-                <td className="mono">{spectrogram.dim1}</td>
-                <td className="mono">{spectrogram.dim2}</td>
-                <td className="mono">{spectrogram.dim3}</td>
-                <td>{spectrogram.color ?? "blue"}</td>
-                <td>{spectrogram.properties.flocation}</td>
-                <td>{spectrogram.label}</td>
+            selected.map(row => (
+              <tr key={row.id}>
+                <td>{row.id}</td>
+                <td className="mono">{row.dim1}</td>
+                <td className="mono">{row.dim2}</td>
+                <td className="mono">{row.dim3}</td>
+                <td>{row.color ?? "blue"}</td>
+                <td>{row.flocation}</td>
+                <td>{row.label}</td>
               </tr>
             ))
           )}

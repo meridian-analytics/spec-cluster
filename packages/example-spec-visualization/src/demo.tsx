@@ -1,23 +1,20 @@
 import * as React from "react"
 import type * as Reb from "react-error-boundary"
-import type { Spectrogram } from "spec-cluster"
 import {
-  Configurator,
-  Focus,
+  Controls,
+  Image,
   Interface,
+  Lights,
+  Point,
+  Scale,
   Scene,
-  Selection,
-  UserData,
 } from "spec-cluster"
 import * as Z from "zod"
 import data from "../../data/small.json"
 import FocusModal from "./FocusModal"
 
-export type UserSpectrogram = Spectrogram<UserProperties>
-
-export type UserProperties = {
-  flocation: string
-}
+/** a point of the cluster; its image is `${id}.png` under the base URL */
+export type Row = Z.infer<typeof JsonRow>
 
 const JsonRow = Z.object({
   id: Z.string(),
@@ -27,16 +24,9 @@ const JsonRow = Z.object({
   properties: Z.object({
     flocation: Z.string(),
   }).optional(),
-}).transform(
-  (row): UserSpectrogram => ({
-    ...row,
-    image: `${row.id}.png`,
-    audio: `${row.id}.wav`,
-    properties: row.properties ?? { flocation: "unknown" },
-  }),
-)
+})
 
-const JsonData = Z.array(JsonRow)
+const ROWS = Z.array(JsonRow).parse(data)
 
 export function Fallback(props: Reb.FallbackProps) {
   React.useEffect(() => {
@@ -64,41 +54,44 @@ type SpecDemoAppProps = {
 }
 
 export function SpecDemoApp(props: SpecDemoAppProps) {
-  const parsedData = React.useMemo(() => JsonData.parse(data), [])
+  const baseUrl = props.baseUrl ?? ""
+  // the spectrogram shown in the dialog
+  const [focused, setFocused] = React.useState<null | Row>(null)
   return (
-    <UserData.Provider baseUrl={props.baseUrl} data={parsedData}>
-      <Configurator.Provider>
-        <Selection.Provider>
-          <Focus.Provider>
-            <DemoScene />
-          </Focus.Provider>
-        </Selection.Provider>
-      </Configurator.Provider>
-    </UserData.Provider>
-  )
-}
-
-function DemoScene() {
-  const focus = Focus.useContext()
-  return (
-    <div className="spec-cluster-example">
-      <Scene
-        controls={{
-          minAzimuthAngle: -Math.PI / 4,
-          maxAzimuthAngle: Math.PI / 4,
-          minPolarAngle: Math.PI / 6,
-          maxPolarAngle: Math.PI - Math.PI / 6,
-          maxDistance: 120,
-          minDistance: 5,
-        }}
-        onSpecClick={point => {
-          focus.setFocusedItem(point)
-        }}
-      />
-      <aside>
-        <Interface className="panel" />
-      </aside>
-      <FocusModal />
-    </div>
+    <Scale.Provider>
+      <div className="spec-cluster-example">
+        <Scene>
+          <Lights />
+          <Controls
+            maxAzimuthAngle={Math.PI / 4}
+            maxDistance={120}
+            maxPolarAngle={Math.PI - Math.PI / 6}
+            minAzimuthAngle={-Math.PI / 4}
+            minDistance={5}
+            minPolarAngle={Math.PI / 6}
+          />
+          {ROWS.map(row => (
+            <Point
+              id={row.id}
+              key={row.id}
+              onClick={() => setFocused(row)}
+              position={[row.dim1, row.dim2, row.dim3]}
+            >
+              <Image src={`${baseUrl}/${row.id}.png`} />
+            </Point>
+          ))}
+        </Scene>
+        <aside>
+          <Interface className="panel" />
+        </aside>
+        {focused && (
+          <FocusModal
+            onClose={() => setFocused(null)}
+            row={focused}
+            src={`${baseUrl}/${focused.id}.png`}
+          />
+        )}
+      </div>
+    </Scale.Provider>
   )
 }

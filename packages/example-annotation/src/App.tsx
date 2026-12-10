@@ -1,12 +1,6 @@
 import React from "react"
 import * as ReactErrorBoundary from "react-error-boundary"
-import {
-  Configurator,
-  Interface,
-  RenderMode,
-  Selection,
-  UserData,
-} from "spec-cluster"
+import { Interface, Scale, Selection } from "spec-cluster"
 import Cluster from "./assets/components/Cluster"
 import FileUpload from "./assets/components/FileUpload"
 import SpectrogramGroups from "./assets/components/SpectrogramGroups"
@@ -14,27 +8,12 @@ import Table from "./assets/components/Table"
 import UnmatchedFiles from "./assets/components/UnmatchedFiles"
 import * as FileContext from "./assets/contexts/File"
 
-function UserDataProvider(props: { children: React.ReactNode }) {
-  const { matchedFiles } = FileContext.useContext()
-  // this is a hack to force the threejs to re-render when the context changes
-  const key = React.useMemo(() => JSON.stringify(matchedFiles), [matchedFiles])
-  return (
-    <UserData.Provider
-      key={key}
-      data={matchedFiles}
-      children={props.children}
-    />
-  )
-}
-
 function Provider(props: { children: React.ReactNode }) {
   return (
     <FileContext.Provider>
-      <UserDataProvider>
-        <Configurator.Provider renderMode={RenderMode.dot}>
-          <Selection.Provider>{props.children}</Selection.Provider>
-        </Configurator.Provider>
-      </UserDataProvider>
+      <Scale.Provider>
+        <Selection.Provider>{props.children}</Selection.Provider>
+      </Scale.Provider>
     </FileContext.Provider>
   )
 }

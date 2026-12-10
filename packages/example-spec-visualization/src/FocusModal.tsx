@@ -1,44 +1,43 @@
 import * as React from "react"
-import { Focus, UserData } from "spec-cluster"
-import type { UserProperties } from "./demo"
+import type { Row } from "./demo"
 
-/** details of the focused spectrogram, in a modal dialog */
-export default function FocusModal() {
-  const userData = UserData.useContext()
-  const focus = Focus.useContext<UserProperties>()
+type FocusModalProps = {
+  onClose: () => void
+  row: Row
+  src: string
+}
+
+/** details of one spectrogram, in a modal dialog */
+export default function FocusModal(props: FocusModalProps) {
   const ref = React.useRef<HTMLDialogElement>(null)
-  const spec = focus.focusedItem
-  const open = spec != null
   React.useEffect(() => {
-    if (open && ref.current?.open == false) ref.current.showModal()
-  }, [open])
-  if (spec == null) return null
+    if (ref.current?.open == false) ref.current.showModal()
+  }, [])
+  const { row } = props
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: the dialog closes on Escape by itself
     <dialog
       // a click on the backdrop lands on the dialog itself
       onClick={e => {
-        if (e.target == e.currentTarget) focus.unsetFocus()
+        if (e.target == e.currentTarget) props.onClose()
       }}
       // Escape closes the dialog
-      onClose={focus.unsetFocus}
+      onClose={props.onClose}
       ref={ref}
     >
       <header>
         <h3>Spectrogram Details</h3>
-        <button children="Close" onClick={focus.unsetFocus} type="button" />
+        <button children="Close" onClick={props.onClose} type="button" />
       </header>
       <div>
-        <img alt="spectrogram" src={`${userData.baseUrl}/${spec.image}`} />
+        <img alt="spectrogram" src={props.src} />
         <pre
           children={[
-            `id: ${spec.id}`,
-            `image: ${spec.image}`,
-            `audio: ${spec.audio ?? "none"}`,
-            `dim1: ${spec.dim1}`,
-            `dim2: ${spec.dim2}`,
-            `dim3: ${spec.dim3}`,
-            `flocation: ${spec.properties.flocation}`,
+            `id: ${row.id}`,
+            `dim1: ${row.dim1}`,
+            `dim2: ${row.dim2}`,
+            `dim3: ${row.dim3}`,
+            `flocation: ${row.properties?.flocation ?? "unknown"}`,
           ].join("\n")}
         />
       </div>

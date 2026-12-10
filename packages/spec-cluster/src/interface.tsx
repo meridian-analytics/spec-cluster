@@ -1,5 +1,5 @@
 import type * as React from "react"
-import * as Configurator from "../contexts/Configurator"
+import * as Scale from "./scale"
 
 export type InterfaceProps = {
   className?: string // added to "interface"
@@ -12,8 +12,9 @@ export type InterfaceProps = {
   zmin?: number
 }
 
-export default function Interface(props: InterfaceProps) {
-  const config = Configurator.useContext()
+/** sliders for the Scale context's three factors */
+export function Interface(props: InterfaceProps) {
+  const scale = Scale.useContext()
   return (
     <fieldset
       className={props.className ? `interface ${props.className}` : "interface"}
@@ -24,22 +25,22 @@ export default function Interface(props: InterfaceProps) {
         label="x-axis"
         max={props.xmax}
         min={props.xmin}
-        setValue={config.setScaleX}
-        value={config.scaleX}
+        setValue={scale.setX}
+        value={scale.x}
       />
       <Slider
         label="y-axis"
         max={props.ymax}
         min={props.ymin}
-        setValue={config.setScaleY}
-        value={config.scaleY}
+        setValue={scale.setY}
+        value={scale.y}
       />
       <Slider
         label="z-axis"
         max={props.zmax}
         min={props.zmin}
-        setValue={config.setScaleZ}
-        value={config.scaleZ}
+        setValue={scale.setZ}
+        value={scale.z}
       />
     </fieldset>
   )
