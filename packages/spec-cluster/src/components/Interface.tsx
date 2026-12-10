@@ -77,9 +77,10 @@ function Slider(props: SliderProps) {
       size="small"
       valueLabelDisplay="auto"
       value={props.value}
-      onChange={(_, value) =>
-        props.setValue(Array.isArray(value) ? value[0] : value)
-      }
+      onChange={(_, value) => {
+        // a single-thumb slider reports a number
+        if (typeof value == "number") props.setValue(value)
+      }}
     />
   )
 }

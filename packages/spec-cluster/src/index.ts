@@ -1,22 +1,21 @@
 export {
-  type InterfaceProps,
   default as Interface,
+  type InterfaceProps,
 } from "./components/Interface"
 
 export {
-  type SceneProps,
   default as Scene,
+  type SceneProps,
 } from "./components/Scene"
 
 export {
-  type Spectrogram,
-  type SpectrogramProperties,
   RenderMode,
   ShapeType,
+  type Spectrogram,
+  type SpectrogramProperties,
 } from "./components/Spectrogram"
-
-export * as Configurator from "./contexts/Configurator"
-export * as Selection from "./contexts/Selection"
-export * as Focus from "./contexts/Focus"
 export * as ClickMode from "./contexts/ClickMode"
+export * as Configurator from "./contexts/Configurator"
+export * as Focus from "./contexts/Focus"
+export * as Selection from "./contexts/Selection"
 export * as UserData from "./contexts/UserData"

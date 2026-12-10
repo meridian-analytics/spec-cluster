@@ -7,7 +7,8 @@ export default function TableView() {
   const selection = Selection.useContext()
   const selectedIds = Array.from(selection.selection)
   const selectedId = selectedIds[0]
-  const spectrogram = userData.spectrograms.get(selectedId)
+  const spectrogram =
+    selectedId == null ? undefined : userData.spectrograms.get(selectedId)
 
   //need to refactor this error message
   // if (spectrogram == null) {

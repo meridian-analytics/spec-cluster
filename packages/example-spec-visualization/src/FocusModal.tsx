@@ -1,6 +1,5 @@
 import * as M from "@mui/material"
-import { Focus } from "spec-cluster"
-import { UserData } from "spec-cluster"
+import { Focus, UserData } from "spec-cluster"
 import type { UserProperties } from "./demo"
 
 export default function FocusModal() {
@@ -28,7 +27,7 @@ export default function FocusModal() {
           overflow: "hidden",
         }}
       >
-        <M.Typography variant="h6" component="h2" fontWeight={"bold"}>
+        <M.Typography variant="h6" component="h2" sx={{ fontWeight: "bold" }}>
           Spectrogram Details
         </M.Typography>
         <img

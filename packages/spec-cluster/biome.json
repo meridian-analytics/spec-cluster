@@ -1,6 +1,4 @@
 {
-  "extends": ["../../biome.json"],
-  "files": {
-    "ignore": ["dist"]
-  }
+  "root": false,
+  "extends": ["../../biome.json"]
 }

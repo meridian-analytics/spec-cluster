@@ -1,0 +1,3 @@
+[install]
+# one flat node_modules, as in specviz-react
+linker = "hoisted"

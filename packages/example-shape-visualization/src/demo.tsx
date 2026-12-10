@@ -1,5 +1,6 @@
 import * as React from "react"
 import type * as Reb from "react-error-boundary"
+import type { Spectrogram } from "spec-cluster"
 import {
   ClickMode,
   Configurator,
@@ -9,7 +10,6 @@ import {
   Selection,
   UserData,
 } from "spec-cluster"
-import type { Spectrogram } from "spec-cluster"
 import * as Z from "zod"
 import data from "../../data/small.json"
 import MultiSelectEditor from "./MultiSelectEditor"
@@ -47,7 +47,11 @@ export function Fallback(props: Reb.FallbackProps) {
   return (
     <div role="alert">
       <p>Something went wrong:</p>
-      <pre style={{ color: "red" }}>{props.error.message}</pre>
+      <pre style={{ color: "red" }}>
+        {props.error instanceof Error
+          ? props.error.message
+          : String(props.error)}
+      </pre>
       <button
         type="button"
         onClick={props.resetErrorBoundary}

@@ -5,14 +5,14 @@ import { Selection, UserData } from "spec-cluster"
 export default function SingleSelectEditor() {
   const userData = UserData.useContext()
   const selection = Selection.useContext()
-  const selectedIds = Array.from(selection.selection)
+  const [selectedId, ...rest] = selection.selection
 
-  if (selectedIds.length != 1) {
+  if (selectedId == null || rest.length > 0) {
     throw Error("SingleSelectEditor expects selection size of 1")
   }
 
-  const selectedId = selectedIds[0]
-  const spectrogram = userData.spectrograms.get(selectedId)
+  const id = selectedId
+  const spectrogram = userData.spectrograms.get(id)
 
   if (spectrogram == null) {
     throw Error(
@@ -23,13 +23,13 @@ export default function SingleSelectEditor() {
   function setSize(newSize: string) {
     const num = Number.parseFloat(newSize)
     if (Number.isNaN(num)) return
-    userData.updateSpectrogram(selectedId, prev => {
+    userData.updateSpectrogram(id, prev => {
       return { ...prev, size: num }
     })
   }
 
   function setColor(newColor: string) {
-    userData.updateSpectrogram(selectedId, prev => {
+    userData.updateSpectrogram(id, prev => {
       return { ...prev, color: newColor }
     })
   }
@@ -37,19 +37,19 @@ export default function SingleSelectEditor() {
   function setWidth(newWidth: string) {
     const num = Number.parseFloat(newWidth)
     if (Number.isNaN(num)) return
-    userData.updateSpectrogram(selectedId, prev => {
+    userData.updateSpectrogram(id, prev => {
       return { ...prev, width: num }
     })
   }
   function setHeight(newHeight: string) {
     const num = Number.parseFloat(newHeight)
     if (Number.isNaN(num)) return
-    userData.updateSpectrogram(selectedId, prev => {
+    userData.updateSpectrogram(id, prev => {
       return { ...prev, height: num }
     })
   }
   function setLabel(newLabel: string) {
-    userData.updateSpectrogram(selectedId, prev => {
+    userData.updateSpectrogram(id, prev => {
       return { ...prev, label: newLabel }
     })
   }

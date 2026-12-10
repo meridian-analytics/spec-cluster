@@ -10,7 +10,7 @@ export default Vite.defineConfig({
     emptyOutDir: true,
     copyPublicDir: false,
     minify: false,
-    rollupOptions: {
+    rolldownOptions: {
       external: [
         "@emotion/react",
         "@emotion/styled",

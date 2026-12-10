@@ -103,7 +103,11 @@ export function Fallback(props: ReactErrorBoundary.FallbackProps) {
   return (
     <div role="alert">
       <p>Something went wrong:</p>
-      <pre style={{ color: "red" }}>{props.error.message}</pre>
+      <pre style={{ color: "red" }}>
+        {props.error instanceof Error
+          ? props.error.message
+          : String(props.error)}
+      </pre>
       <button
         type="button"
         onClick={props.resetErrorBoundary}

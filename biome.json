@@ -1,8 +1,9 @@
 {
-  "$schema": "https://biomejs.dev/schemas/1.5.3/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "root": true,
   "files": {
     "ignoreUnknown": true,
-    "ignore": []
+    "includes": ["**", "!**/*.md"]
   },
   "formatter": {
     "enabled": true,
@@ -27,7 +28,8 @@
         "noChildrenProp": "off"
       },
       "style": {
-        "useTemplate": "off"
+        "useTemplate": "off",
+        "noNonNullAssertion": "off"
       },
       "suspicious": {
         "noDoubleEquals": "off",
@@ -35,7 +37,16 @@
       }
     }
   },
-  "organizeImports": {
-    "enabled": true
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
   }
 }

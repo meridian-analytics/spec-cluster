@@ -1,12 +1,6 @@
 import type * as React from "react"
 import * as FileContext from "../contexts/File"
 
-declare module "react" {
-  interface InputHTMLAttributes<T> extends React.HTMLAttributes<T> {
-    webkitdirectory?: string
-  }
-}
-
 export default function FileUpload() {
   const files = FileContext.useContext()
 
@@ -36,7 +30,5 @@ export default function FileUpload() {
     }
   }
 
-  return (
-    <input type="file" onChange={handleFileChange} webkitdirectory="true" />
-  )
+  return <input type="file" onChange={handleFileChange} webkitdirectory />
 }

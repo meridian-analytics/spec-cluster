@@ -14,12 +14,12 @@ This repo contains two example packages to demostrate various features and confi
 * [Shape visualization](./examples/shape-visualization)
 
 
-To run the examples, change to the package's directory, install the dependecies, and run the `start` script.
+To run the examples, change to the package's directory, install the dependecies, and run the `dev` script.
 
 ```sh
 > bun install
 > cd packages/example-spec-visualization
-> bun start
+> bun run dev
 ```
 
 The example webserver will display the connection URL. In the default case, [http://localhost:5173](http://localhost:5173).

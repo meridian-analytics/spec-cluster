@@ -1,9 +1,8 @@
-import { OrbitControls, Select } from "@react-three/drei"
-import { Html, useTexture } from "@react-three/drei"
-import * as Three from "@react-three/fiber"
+import { Html, OrbitControls, Select, useTexture } from "@react-three/drei"
 import type * as ThreeFiber from "@react-three/fiber"
-import { Suspense } from "react"
+import * as Three from "@react-three/fiber"
 import * as React from "react"
+import { Suspense } from "react"
 import { BackSide } from "three"
 import * as Configurator from "../contexts/Configurator"
 import * as Selection from "../contexts/Selection"
@@ -86,7 +85,7 @@ export default function Scene(props: SceneProps) {
 
 type ShapeProps = {
   spectrogram: Spectrogram
-  onClick?: ThreeFiber.MeshProps["onClick"]
+  onClick?: ThreeFiber.ThreeElements["mesh"]["onClick"]
 }
 
 function Shape(props: ShapeProps) {
@@ -100,7 +99,7 @@ function Shape(props: ShapeProps) {
     />
   )
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: <explanation>
+    // biome-ignore lint/a11y/noStaticElementInteractions: a three.js object, not a DOM element
     <group
       position={[
         props.spectrogram.dim1 * config.scaleX,
@@ -144,7 +143,7 @@ function ShapeGeometry({ shape, size }: ShapeGeometryProps) {
 }
 
 type SpecProps = {
-  onClick?: ThreeFiber.MeshProps["onClick"]
+  onClick?: ThreeFiber.ThreeElements["mesh"]["onClick"]
   spectrogram: Spectrogram
 }
 
@@ -167,7 +166,7 @@ function Spec(props: SpecProps) {
   const texture = useTexture(url)
   const showId = selection.selection.has(props.spectrogram.id)
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: <explanation>
+    // biome-ignore lint/a11y/noStaticElementInteractions: a three.js object, not a DOM element
     <mesh
       position={[
         props.spectrogram.dim1 * config.scaleX,

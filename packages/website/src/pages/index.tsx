@@ -34,7 +34,7 @@ function Header() {
 type FeatureProps = {
   title: string
   Svg: React.ComponentType<React.ComponentProps<"svg">>
-  description: JSX.Element
+  description: React.JSX.Element
 }
 
 const features: FeatureProps[] = [

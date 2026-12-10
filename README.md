@@ -14,15 +14,15 @@ This repo contains three example packages to demostrate various features and con
 
 * `example-spec-visualization`
 * `example-shape-visualization`
-* `example-annotation` — annotate spectrograms in a cluster; see its [readme](packages/example-annotation/README.md), it runs with `bun run dev`
+* `example-annotation` — annotate spectrograms in a cluster; see its [readme](packages/example-annotation/README.md)
 
 
-To run the examples, change to the package's directory, install the dependecies, and run the `start` script.
+To run the examples, change to the package's directory, install the dependecies, and run the `dev` script.
 
 ```sh
 > cd packages/example-spec-visualization
 > bun install
-> bun start
+> bun run dev
 ```
 
 The example webserver will display the connection URL. In the default case, [http://localhost:5173](http://localhost:5173).

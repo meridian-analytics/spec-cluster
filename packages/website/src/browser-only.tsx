@@ -1,12 +1,13 @@
 import BrowserOnly from "@docusaurus/BrowserOnly"
 import type { DocusaurusConfig } from "@docusaurus/types"
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext"
+import type * as React from "react"
 
 type Props = {
   children: (
     urlFn: (url: string) => string,
     siteConfig: DocusaurusConfig,
-  ) => JSX.Element
+  ) => React.JSX.Element
 }
 
 export default function (props: Props) {
