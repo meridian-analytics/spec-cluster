@@ -46,6 +46,30 @@ const COLORS: Choices<string> = [
   ["#9ca3af", "grey"],
 ]
 
+/** colours for the outline of the selected points */
+const OUTLINES: Choices<string> = [
+  ["#f59e0b", "amber"],
+  ["#facc15", "yellow"],
+  ["#22d3ee", "cyan"],
+  ["#ef4444", "red"],
+  ["#ffffff", "white"],
+  ["#18181b", "black"],
+]
+
+/** the outline of the selected points */
+type Outline = {
+  color: string
+  /** as a multiple of the point's size */
+  size: number
+  /**
+   * how far the outline of a point in a viewer grows and shrinks: between
+   * size and size + pulse. 0 holds it still
+   */
+  pulse: number
+}
+
+const OUTLINE: Outline = { color: "#f59e0b", size: 1.18, pulse: 0.37 }
+
 const SHAPES: Choices<ShapeType> = [
   [ShapeType.pyramid, "pyramid"],
   [ShapeType.sphere, "sphere"],
@@ -79,6 +103,7 @@ export default function Cluster(props: ClusterProps) {
   const files = FileContext.useContext()
   const selection = Selection.useContext()
   const [look, setLook] = React.useState(LOOK)
+  const [outline, setOutline] = React.useState(OUTLINE)
   const [showLabels, setShowLabels] = React.useState<Both<Show>>({
     references: "always",
     others: "selected",
@@ -136,6 +161,9 @@ export default function Cluster(props: ClusterProps) {
                   <Shape
                     blink={props.shown.includes(file.id)}
                     color={color}
+                    outlineColor={outline.color}
+                    outlinePulse={outline.pulse}
+                    outlineSize={outline.size}
                     selected={selected}
                     shape={look.shape[kind]}
                     size={look.size[kind]}
@@ -154,7 +182,9 @@ export default function Cluster(props: ClusterProps) {
             ]}
             labelName={files.taxonomy.name}
             look={look}
+            outline={outline}
             setLook={setLook}
+            setOutline={setOutline}
             setShowIds={setShowIds}
             setShowLabels={setShowLabels}
             showIds={showIds}
@@ -171,7 +201,9 @@ type SettingsProps = {
   /** what a label is called in this dataset */
   labelName: string
   look: Look
+  outline: Outline
   setLook: (look: Look) => void
+  setOutline: (outline: Outline) => void
   setShowIds: (show: Both<Show>) => void
   setShowLabels: (show: Both<Show>) => void
   showIds: Both<Show>
@@ -180,7 +212,7 @@ type SettingsProps = {
 
 /**
  * the camera's zoom, the axes' scale, how the points are drawn and which
- * are named, over the scene's corner. Closed, it is a gear button in the same place
+ * are named, and the outline of the selected, over the scene's corner. Closed, it is a gear button in the same place
  */
 function ViewControls(props: SettingsProps) {
   const camera = Camera.useContext()
@@ -228,6 +260,29 @@ function ViewControls(props: SettingsProps) {
       </fieldset>
       <KindSettings {...props} kind="references" legend="References" />
       <KindSettings {...props} kind="others" legend="Non-references" />
+      <fieldset className="group options">
+        <legend>Selection</legend>
+        <Option
+          choices={OUTLINES}
+          name="Colour"
+          onChange={color => props.setOutline({ ...props.outline, color })}
+          value={props.outline.color}
+        />
+        <Slider
+          max={2}
+          min={1.05}
+          name="Size"
+          onChange={size => props.setOutline({ ...props.outline, size })}
+          value={props.outline.size}
+        />
+        <Slider
+          max={1}
+          min={0}
+          name="Pulse"
+          onChange={pulse => props.setOutline({ ...props.outline, pulse })}
+          value={props.outline.pulse}
+        />
+      </fieldset>
     </div>
   )
 }
@@ -240,27 +295,18 @@ function KindSettings(
   props: SettingsProps & { kind: keyof Both<unknown>; legend: string },
 ) {
   const { kind, look } = props
-  const size = look.size[kind]
   return (
     <fieldset className="group options">
       <legend>{props.legend}</legend>
-      <label className="spec-cluster-scale-slider">
-        <span>Size</span>
-        <input
-          max={1}
-          min={0.1}
-          onChange={e =>
-            props.setLook({
-              ...look,
-              size: { ...look.size, [kind]: e.target.valueAsNumber },
-            })
-          }
-          step={0.05}
-          type="range"
-          value={size}
-        />
-        <output>{size.toFixed(2)}</output>
-      </label>
+      <Slider
+        max={1}
+        min={0.1}
+        name="Size"
+        onChange={size =>
+          props.setLook({ ...look, size: { ...look.size, [kind]: size } })
+        }
+        value={look.size[kind]}
+      />
       <Option
         choices={props.colors}
         name="Colour"
@@ -292,6 +338,30 @@ function KindSettings(
         value={props.showIds[kind]}
       />
     </fieldset>
+  )
+}
+
+/** a named slider, with its value */
+function Slider(props: {
+  max: number
+  min: number
+  name: string
+  onChange: (value: number) => void
+  value: number
+}) {
+  return (
+    <label className="spec-cluster-scale-slider">
+      <span>{props.name}</span>
+      <input
+        max={props.max}
+        min={props.min}
+        onChange={e => props.onChange(e.target.valueAsNumber)}
+        step={0.01}
+        type="range"
+        value={props.value}
+      />
+      <output>{props.value.toFixed(2)}</output>
+    </label>
   )
 }
 

@@ -58,6 +58,13 @@ export type ShapeProps = {
   blink?: boolean
   color?: string // default: "blue"
   outlineColor?: string // default: amber
+  /**
+   * how far a blinking outline grows: it moves between outlineSize and
+   * outlineSize + outlinePulse. 0 holds it still. default: 0.37
+   */
+  outlinePulse?: number
+  /** the outline's size, as a multiple of the shape's. default: 1.18 */
+  outlineSize?: number
   selected?: boolean // draws an outline
   shape?: ShapeType // default: sphere
   size?: number // default: 0.9
@@ -77,6 +84,8 @@ export function Shape(props: ShapeProps) {
         <Outline
           blink={props.blink ?? false}
           color={props.outlineColor ?? HIGHLIGHT}
+          pulse={props.outlinePulse ?? OUTLINE_PULSE}
+          size={props.outlineSize ?? OUTLINE}
           id={id}
         >
           {geometry}
@@ -90,9 +99,9 @@ export function Shape(props: ShapeProps) {
   )
 }
 
-/** the outline's size, as a multiple of the shape's; blinking: up to */
+/** the outline's size, as a multiple of the shape's; blinking: this much more */
 const OUTLINE = 1.18
-const OUTLINE_BLINK = 1.55
+const OUTLINE_PULSE = 0.37
 const BLINK_PERIOD = 0.9 // seconds
 
 /** a larger copy of the shape, drawn inside out behind it */
@@ -101,6 +110,8 @@ function Outline(props: {
   children: React.ReactNode // the geometry
   color: string
   id: string
+  pulse: number
+  size: number
 }) {
   const mesh = React.useRef<Mesh>(null)
   Fiber.useFrame(state => {
@@ -113,10 +124,10 @@ function Outline(props: {
         : (1 -
             Math.cos((state.clock.elapsedTime * 2 * Math.PI) / BLINK_PERIOD)) /
           2
-    mesh.current.scale.setScalar(OUTLINE + (OUTLINE_BLINK - OUTLINE) * phase)
+    mesh.current.scale.setScalar(props.size + props.pulse * phase)
   })
   return (
-    <mesh ref={mesh} scale={OUTLINE} userData={{ id: props.id }}>
+    <mesh ref={mesh} scale={props.size} userData={{ id: props.id }}>
       {props.children}
       <meshBasicMaterial color={props.color} side={BackSide} />
     </mesh>
