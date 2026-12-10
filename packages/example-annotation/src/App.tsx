@@ -1,19 +1,26 @@
 import React from "react"
 import * as ReactErrorBoundary from "react-error-boundary"
-import { Scale, Selection } from "spec-cluster"
+import { Camera, Scale, Selection } from "spec-cluster"
 import Cluster from "./assets/components/Cluster"
+import Divider from "./assets/components/Divider"
 import FileUpload from "./assets/components/FileUpload"
-import SpectrogramGroups from "./assets/components/SpectrogramGroups"
 import Table from "./assets/components/Table"
 import UnmatchedFiles from "./assets/components/UnmatchedFiles"
+import ViewerPanel from "./assets/components/ViewerPanel"
 import * as FileContext from "./assets/contexts/File"
+import * as Players from "./assets/contexts/Players"
+import type { UserSpectrogram } from "./types"
 
 function Provider(props: { children: React.ReactNode }) {
   return (
     <FileContext.Provider>
-      <Scale.Provider>
-        <Selection.Provider>{props.children}</Selection.Provider>
-      </Scale.Provider>
+      <Camera.Provider max={120} min={5}>
+        <Scale.Provider>
+          <Selection.Provider>
+            <Players.Provider>{props.children}</Players.Provider>
+          </Selection.Provider>
+        </Scale.Provider>
+      </Camera.Provider>
     </FileContext.Provider>
   )
 }
@@ -27,20 +34,50 @@ function App() {
         <UnmatchedFiles />
       </div>
     )
+  return <Workspace />
+}
+
+/**
+ * the panels: the selected points' viewers beside the cluster, over the
+ * table of every point. See annotation.css for the layout
+ */
+function Workspace() {
+  const files = FileContext.useContext()
+  const selection = Selection.useContext()
+  // the viewers' width once the divider has been moved; until then, the
+  // stylesheet's default
+  const [width, setWidth] = React.useState<null | number>(null)
+  // the selected points: references, and the rest
+  const references: UserSpectrogram[] = []
+  const others: UserSpectrogram[] = []
+  for (const file of files.matchedFiles) {
+    if (!selection.selection.has(file.id)) continue
+    if (file.properties.reference) references.push(file)
+    else others.push(file)
+  }
   return (
-    <div className="spec-cluster-example annotation-app">
-      <SpectrogramGroups />
-      <div className="cluster">
-        <Cluster />
-        <aside>
-          <fieldset className="panel">
-            <legend>Scale Axes</legend>
-            <Scale.Slider axis="x" max={10} />
-            <Scale.Slider axis="y" />
-            <Scale.Slider axis="z" />
-          </fieldset>
-        </aside>
-      </div>
+    <div
+      className="spec-cluster-example annotation-app"
+      style={
+        width == null
+          ? undefined
+          : ({ "--viewers-width": `${width}px` } as React.CSSProperties)
+      }
+    >
+      <ViewerPanel
+        className="panel-references"
+        empty="Select a reference point"
+        spectrograms={references}
+        title="References"
+      />
+      <ViewerPanel
+        className="panel-selection"
+        empty="Select a non-reference point"
+        spectrograms={others}
+        title="Selection"
+      />
+      <Divider onResize={setWidth} />
+      <Cluster />
       <Table />
       <UnmatchedFiles />
     </div>

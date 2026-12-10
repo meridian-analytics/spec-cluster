@@ -1,26 +1,32 @@
 import * as Specviz from "@meridian-analytics/specviz"
+import * as Lucide from "lucide-react"
 import * as React from "react"
 import * as ReactErrorBoundary from "react-error-boundary"
 import type { UserSpectrogram } from "../../types"
+import * as Players from "../contexts/Players"
 
-type SpectrogramInstanceProps = {
+type ViewerProps = {
+  /** names this viewer among the page's players: one plays at a time */
+  player: string
   spectrogram: UserSpectrogram
 }
 
-export default function SpectrogramInstance(props: SpectrogramInstanceProps) {
+/** one spectrogram with its audio: the image, a scrubber and a transport */
+export default function Viewer(props: ViewerProps) {
   return (
-    <figure className="viewer">
-      <figcaption className="mono">{props.spectrogram.id}</figcaption>
-      {/* a file that fails to load or decode takes down only its own viewer */}
-      <ReactErrorBoundary.ErrorBoundary FallbackComponent={Fallback}>
-        <React.Suspense fallback={<p className="muted">Loading audio...</p>}>
-          <AppProvider {...props}>
-            <Visualizer image={props.spectrogram.image} />
-            <AudioControls />
-          </AppProvider>
-        </React.Suspense>
-      </ReactErrorBoundary.ErrorBoundary>
-    </figure>
+    // a file that fails to load or decode takes down only its own viewer
+    <ReactErrorBoundary.ErrorBoundary
+      FallbackComponent={Fallback}
+      resetKeys={[props.spectrogram.id]}
+    >
+      <React.Suspense fallback={<p className="muted">Loading audio...</p>}>
+        <AudioProvider {...props}>
+          <Visualizer image={props.spectrogram.image} />
+          <Specviz.Audio.Scrubber />
+          <AudioControls />
+        </AudioProvider>
+      </React.Suspense>
+    </ReactErrorBoundary.ErrorBoundary>
   )
 }
 
@@ -28,15 +34,14 @@ function Fallback(props: ReactErrorBoundary.FallbackProps) {
   return <p role="alert">{String(props.error)}</p>
 }
 
-function AppProvider(
-  props: SpectrogramInstanceProps & { children: React.ReactNode },
-) {
+function AudioProvider(props: ViewerProps & { children: React.ReactNode }) {
   if (props.spectrogram.audio == null)
     throw Error(`Spectrogram ${props.spectrogram.id} has no audio`)
   // decoded once and cached; suspends until then
   const buffer = React.use(Specviz.Audio.load(props.spectrogram.audio))
   return (
     <Specviz.Audio.Provider buffer={buffer}>
+      <ExclusivePlayback player={props.player} />
       <Specviz.Axis.Provider
         children={props.children}
         value={{
@@ -48,28 +53,44 @@ function AppProvider(
   )
 }
 
+function ExclusivePlayback(props: { player: string }) {
+  Players.useExclusivePlayback(props.player)
+  return null
+}
+
 function AudioControls() {
   const audio = Specviz.Audio.useContext()
   const playing = audio.state.status == "playing"
   return (
     <div role="toolbar" aria-label="Audio controls">
-      <button
-        children="Rewind"
-        onClick={_ => audio.transport.seek(0)}
-        type="button"
-      />
-      <button
-        children="Play"
-        onClick={_ => audio.transport.play()}
-        aria-pressed={playing}
-        type="button"
-      />
-      <button
-        children="Stop"
-        onClick={_ => audio.transport.stop()}
-        aria-pressed={!playing}
-        type="button"
-      />
+      <fieldset aria-label="Playback">
+        <button
+          aria-label="Rewind"
+          children={<Lucide.Rewind size="1.25em" aria-hidden />}
+          onClick={_ => audio.transport.seek(0)}
+          title="Rewind"
+          type="button"
+        />
+        <button
+          aria-label={playing ? "Pause" : "Play"}
+          aria-pressed={playing}
+          children={
+            playing ? (
+              <Lucide.Pause size="1.25em" aria-hidden />
+            ) : (
+              <Lucide.Play size="1.25em" aria-hidden />
+            )
+          }
+          onClick={_ =>
+            playing ? audio.transport.pause() : audio.transport.play()
+          }
+          title={playing ? "Pause" : "Play"}
+          type="button"
+        />
+      </fieldset>
+      <div className="mono">
+        <Specviz.Audio.Seek /> / {audio.duration.toFixed(2)}s
+      </div>
     </div>
   )
 }
@@ -77,7 +98,7 @@ function AudioControls() {
 function Visualizer(props: { image: UserSpectrogram["image"] }) {
   const src = useImageSrc(props.image)
   return (
-    <Specviz.Grid className="panel">
+    <Specviz.Grid>
       <Specviz.Plane.Provider xaxis="seconds" yaxis="hertz">
         <Specviz.Axis.Vertical />
         {src == null ? (

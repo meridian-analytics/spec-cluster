@@ -10,7 +10,8 @@
  * spec-cluster's style.css.
  * Markup: <aside> for the column of controls over the scene, <footer> for
  * the strip along the bottom, .panel for a surface, <header> for a panel's
- * heading row, <fieldset class="panel"> with a <legend> for a named group, label.field for a named form control, role="toolbar" for a
+ * heading row, <fieldset class="panel"> with a <legend> for a named group,
+ * <fieldset aria-label> for a group of joined buttons, label.field for a named form control, role="toolbar" for a
  * row of buttons, aria-pressed for toggles, .mono for numbers.
  */
 
@@ -28,8 +29,10 @@
   --ex-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --ex-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* the scene's sliders follow the example's accent */
+  /* the scene's sliders and specviz's scrubber follow the example's accent */
   --spec-cluster-slider-accent: var(--ex-accent);
+  --specviz-scrubber-fill: var(--ex-accent);
+  --specviz-scrubber-track: var(--ex-control-hover);
 
   box-sizing: border-box;
   color: var(--ex-text);
@@ -155,6 +158,56 @@
   background: var(--ex-accent);
   border-color: var(--ex-accent);
   color: var(--ex-accent-contrast);
+}
+
+/* icon buttons: center the icon; aria-label holds the name when there is
+   no caption */
+/* biome-ignore lint/style/noDescendingSpecificity: sets other properties than the state rules above */
+.spec-cluster-example button:has(> svg) {
+  align-items: center;
+  display: inline-flex;
+  /* between the icon and a caption after it */
+  gap: 0.35rem;
+  justify-content: center;
+  padding: 0.4rem 0.5rem;
+}
+
+/* joined buttons: a fieldset, named by its aria-label */
+
+.spec-cluster-example fieldset[aria-label] {
+  border: none;
+  display: inline-flex;
+  margin: 0;
+  min-inline-size: 0;
+  padding: 0;
+}
+
+/* biome-ignore lint/style/noDescendingSpecificity: sets other properties than the state rules above */
+.spec-cluster-example fieldset[aria-label] > button {
+  border-radius: 0;
+  margin-left: -1px;
+}
+
+.spec-cluster-example fieldset[aria-label] > button:first-of-type {
+  border-radius: 6px 0 0 6px;
+  margin-left: 0;
+}
+
+.spec-cluster-example fieldset[aria-label] > button:last-of-type {
+  border-radius: 0 6px 6px 0;
+}
+
+.spec-cluster-example fieldset[aria-label] > button:only-of-type {
+  border-radius: 6px;
+}
+
+.spec-cluster-example fieldset[aria-label] > button[aria-pressed="true"] {
+  position: relative;
+  z-index: 1;
+}
+
+.spec-cluster-example .spacer {
+  flex-grow: 1;
 }
 
 /* form controls */
