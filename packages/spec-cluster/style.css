@@ -20,7 +20,7 @@
   --spec-cluster-selection-fill: rgba(13, 148, 136, 0.12);
   --spec-cluster-selection-stroke: #0d9488;
 
-  /* Scale.Slider */
+  /* Scale.Slider and Camera.Zoom */
   --spec-cluster-slider-accent: #0d9488;
   --spec-cluster-slider-gap: 0.5rem;
   --spec-cluster-slider-label-width: 3.5em;
@@ -73,12 +73,13 @@
 }
 
 /*
- * Scale.Slider: a <label> holding the axis name, a native range input and
- * the value in an <output>. The name's column has a fixed width, so sliders
- * stacked in a column line up. Text inherits its color and font
+ * Scale.Slider and Camera.Zoom: a <label> holding a name, a native range
+ * input and the value in an <output>. The name's column has a fixed width,
+ * so sliders stacked in a column line up. Text inherits its color and font
  */
 
-.scale-slider {
+.scale-slider,
+.camera-zoom {
   align-items: center;
   display: grid;
   gap: var(--spec-cluster-slider-gap);
@@ -88,13 +89,15 @@
     auto;
 }
 
-.scale-slider input {
+.scale-slider input,
+.camera-zoom input {
   accent-color: var(--spec-cluster-slider-accent);
   margin: 0;
   min-width: 0;
 }
 
-.scale-slider output {
+.scale-slider output,
+.camera-zoom output {
   font-variant-numeric: tabular-nums;
   text-align: right;
 }

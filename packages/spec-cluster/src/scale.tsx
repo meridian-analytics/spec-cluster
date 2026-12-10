@@ -10,6 +10,8 @@ export type Context = {
   setX: (value: number) => void
   setY: (value: number) => void
   setZ: (value: number) => void
+  /** back to the Provider's initial factors */
+  reset: () => void
 }
 
 export type ProviderProps = {
@@ -34,6 +36,9 @@ const defaultContext: Context = {
   setZ: () => {
     throw Error("setZ called outside of Scale.Provider")
   },
+  reset: () => {
+    throw Error("reset called outside of Scale.Provider")
+  },
 }
 
 const Context = React.createContext(defaultContext)
@@ -42,10 +47,15 @@ export function Provider(props: ProviderProps) {
   const [x, setX] = React.useState(props.x ?? defaultContext.x)
   const [y, setY] = React.useState(props.y ?? defaultContext.y)
   const [z, setZ] = React.useState(props.z ?? defaultContext.z)
+  const reset = () => {
+    setX(props.x ?? defaultContext.x)
+    setY(props.y ?? defaultContext.y)
+    setZ(props.z ?? defaultContext.z)
+  }
   return (
     <Context.Provider
       children={props.children}
-      value={{ x, y, z, setX, setY, setZ }}
+      value={{ x, y, z, setX, setY, setZ, reset }}
     />
   )
 }

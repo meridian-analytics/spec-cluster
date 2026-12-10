@@ -2,6 +2,7 @@ import { OrbitControls } from "@react-three/drei"
 import * as Fiber from "@react-three/fiber"
 import * as React from "react"
 import * as Three from "three"
+import * as Camera from "./camera"
 import { SelectionMode } from "./selection"
 
 export type SceneProps = {
@@ -47,9 +48,54 @@ export function Lights(props: LightsProps) {
 
 export type ControlsProps = React.ComponentProps<typeof OrbitControls>
 
-/** orbit, zoom and pan with the pointer */
+/** how far two distances may differ and still count as the same */
+const EPSILON = 1e-3
+
+/**
+ * orbit, zoom and pan with the pointer. Inside a Camera.Provider, the
+ * camera's distance is kept between its min and max, reported to it, and
+ * follows it when it is set from outside
+ */
 export function Controls(props: ControlsProps) {
-  return <OrbitControls makeDefault {...props} />
+  const camera = Camera.useOptionalContext()
+  const controls = React.useRef<React.ComponentRef<typeof OrbitControls>>(null)
+  const report = React.useEffectEvent(() => {
+    const distance = controls.current?.getDistance()
+    if (camera == null || distance == null) return
+    if (
+      camera.distance == null ||
+      Math.abs(distance - camera.distance) > EPSILON
+    )
+      camera.setDistance(distance)
+  })
+  // where the camera starts
+  React.useEffect(() => report(), [])
+  // a distance set from outside: move the camera along its line of sight
+  const distance = camera?.distance
+  React.useEffect(() => {
+    const current = controls.current
+    if (current == null || distance == null) return
+    if (Math.abs(current.getDistance() - distance) <= EPSILON) return
+    const offset = current.object.position.clone().sub(current.target)
+    current.object.position.copy(current.target).add(offset.setLength(distance))
+    current.update()
+  }, [distance])
+  const resets = camera?.resets ?? 0
+  React.useEffect(() => {
+    if (resets > 0) controls.current?.reset()
+  }, [resets])
+  return (
+    <OrbitControls
+      makeDefault
+      {...(camera && { maxDistance: camera.max, minDistance: camera.min })}
+      {...props}
+      onChange={event => {
+        report()
+        props.onChange?.(event)
+      }}
+      ref={controls}
+    />
+  )
 }
 
 export type SelectProps = {

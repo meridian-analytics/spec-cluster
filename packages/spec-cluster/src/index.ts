@@ -1,3 +1,4 @@
+export * as Camera from "./camera"
 export {
   Image,
   type ImageProps,
