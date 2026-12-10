@@ -6,8 +6,6 @@ import type { UserSpectrogram } from "../../types"
 
 type Csv = Z.infer<typeof Csv>
 
-type CsvRow = Z.infer<typeof CsvRow>
-
 type ParseResult = [UserSpectrogram[], UserSpectrogram[]]
 
 const CsvRow = Z.object({
@@ -47,7 +45,7 @@ const defaultContext: Context = {
   setUnmatchedFiles: () => {
     throw Error("setUnmatchedFiles called outside of context provider")
   },
-  parseCSV: (file: File, allFiles: File[]) => {
+  parseCSV: () => {
     throw Error("parseCSV called outside of context provider")
   },
 }
@@ -146,7 +144,7 @@ function parseCSV(file: File, allFiles: File[]): Promise<ParseResult> {
           reject(err)
         }
       },
-      error: (err, file) => {
+      error: err => {
         reject(err)
       },
       header: true,

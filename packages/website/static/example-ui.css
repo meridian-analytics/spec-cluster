@@ -1,0 +1,332 @@
+/*
+ * shared UI for the spec-cluster examples, scoped to .spec-cluster-example
+ *
+ * Tokens fall back from Docusaurus/Infima variables, so inside the docs the
+ * examples follow the site theme (including dark mode). Standalone, the
+ * fallbacks apply and follow prefers-color-scheme.
+ *
+ * An example fills its container: the scene takes the whole box and the
+ * controls float over it. The scene and its sliders are styled by
+ * spec-cluster's style.css.
+ * Markup: <aside> for the column of controls over the scene, <footer> for
+ * the strip along the bottom, .panel for a surface, <header> for a panel's
+ * heading row, label.field for a named form control, role="toolbar" for a
+ * row of buttons, aria-pressed for toggles, .mono for numbers.
+ */
+
+.spec-cluster-example {
+  --ex-surface: var(--ifm-background-surface-color, #ffffff);
+  --ex-border: var(--ifm-color-emphasis-300, #e4e4e7);
+  --ex-text: var(--ifm-font-color-base, #18181b);
+  --ex-muted: var(--ifm-color-emphasis-700, #52525b);
+  --ex-accent: var(--ifm-color-primary, #0d9488);
+  --ex-accent-contrast: #ffffff;
+  --ex-control: var(--ifm-color-emphasis-100, #f4f4f5);
+  --ex-control-hover: var(--ifm-color-emphasis-200, #e4e4e7);
+  --ex-danger: #dc2626;
+  --ex-radius: 8px;
+  --ex-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ex-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* the scene's sliders follow the example's accent */
+  --spec-cluster-interface-accent: var(--ex-accent);
+
+  box-sizing: border-box;
+  color: var(--ex-text);
+  font-family: var(--ex-font);
+  font-size: 14px;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+@media (prefers-color-scheme: dark) {
+  .spec-cluster-example {
+    --ex-surface: var(--ifm-background-surface-color, #18181b);
+    --ex-border: var(--ifm-color-emphasis-300, #3f3f46);
+    --ex-text: var(--ifm-font-color-base, #fafafa);
+    --ex-muted: var(--ifm-color-emphasis-700, #a1a1aa);
+    --ex-accent: var(--ifm-color-primary, #2dd4bf);
+    --ex-accent-contrast: #042f2e;
+    --ex-control: var(--ifm-color-emphasis-100, #27272a);
+    --ex-control-hover: var(--ifm-color-emphasis-200, #3f3f46);
+    --ex-danger: #f87171;
+  }
+}
+
+.spec-cluster-example * {
+  box-sizing: border-box;
+}
+
+/* controls over the scene: a column on the right, a strip along the bottom */
+
+.spec-cluster-example aside {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: calc(100% - 2rem);
+  overflow-y: auto;
+  position: absolute;
+  right: 1rem;
+  top: 1rem;
+  width: 16rem;
+}
+
+.spec-cluster-example > footer {
+  bottom: 1rem;
+  left: 1rem;
+  position: absolute;
+  right: 1rem;
+}
+
+/* surfaces */
+
+.spec-cluster-example .panel {
+  background: var(--ex-surface);
+  border: 1px solid var(--ex-border);
+  border-radius: var(--ex-radius);
+  padding: 0.75rem;
+}
+
+.spec-cluster-example form.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.spec-cluster-example .mono {
+  font-family: var(--ex-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.spec-cluster-example .muted {
+  color: var(--ex-muted);
+}
+
+/* buttons */
+
+.spec-cluster-example button {
+  background: var(--ex-control);
+  border: 1px solid var(--ex-border);
+  border-radius: 6px;
+  color: var(--ex-text);
+  cursor: pointer;
+  font: inherit;
+  line-height: 1.2;
+  padding: 0.4rem 0.75rem;
+  transition:
+    background-color 120ms,
+    border-color 120ms;
+}
+
+.spec-cluster-example button:focus-visible {
+  outline: 2px solid var(--ex-accent);
+  outline-offset: 2px;
+}
+
+.spec-cluster-example button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.spec-cluster-example button:hover:not(:disabled, [aria-pressed="true"]) {
+  background: var(--ex-control-hover);
+}
+
+.spec-cluster-example button[aria-pressed="true"] {
+  background: var(--ex-accent);
+  border-color: var(--ex-accent);
+  color: var(--ex-accent-contrast);
+}
+
+/* form controls */
+
+.spec-cluster-example
+  input:not([type="checkbox"], [type="range"], [type="file"]),
+.spec-cluster-example select {
+  background: var(--ex-surface);
+  border: 1px solid var(--ex-border);
+  border-radius: 6px;
+  color: var(--ex-text);
+  font: inherit;
+  padding: 0.3rem 0.5rem;
+}
+
+.spec-cluster-example input:focus-visible,
+.spec-cluster-example select:focus-visible {
+  outline: 2px solid var(--ex-accent);
+  outline-offset: 1px;
+}
+
+.spec-cluster-example input[type="checkbox"] {
+  accent-color: var(--ex-accent);
+}
+
+/* a named control: the name above, the control filling the row */
+.spec-cluster-example label.field {
+  color: var(--ex-muted);
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  gap: 0.25rem;
+}
+
+.spec-cluster-example label.field > * {
+  font-size: 14px;
+  width: 100%;
+}
+
+/* dialogs (opened with showModal) */
+
+.spec-cluster-example dialog {
+  background: var(--ex-surface);
+  border: 1px solid var(--ex-border);
+  border-radius: var(--ex-radius);
+  color: var(--ex-text);
+  max-height: 80vh;
+  max-width: min(90vw, 40rem);
+  overflow: auto;
+  padding: 0;
+  width: 100%;
+}
+
+.spec-cluster-example dialog::backdrop {
+  background: rgba(9, 9, 11, 0.5);
+}
+
+.spec-cluster-example dialog header {
+  align-items: center;
+  border-bottom: 1px solid var(--ex-border);
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  padding: 0.5rem 0.75rem;
+}
+
+.spec-cluster-example dialog h3 {
+  font-size: 1rem;
+  margin: 0;
+}
+
+/* toolbars and a panel's heading row */
+
+.spec-cluster-example [role="toolbar"],
+.spec-cluster-example .panel > header {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.spec-cluster-example .panel > header {
+  font-weight: 600;
+}
+
+/* the dialog's content, under its header */
+.spec-cluster-example dialog > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+
+.spec-cluster-example dialog img {
+  align-self: center;
+  max-height: 300px;
+  max-width: 100%;
+}
+
+.spec-cluster-example dialog p {
+  margin: 0;
+}
+
+.spec-cluster-example pre {
+  background: var(--ex-control);
+  border-radius: 6px;
+  font-family: var(--ex-mono);
+  font-size: 12px;
+  margin: 0;
+  overflow: auto;
+  padding: 0.75rem;
+}
+
+/* tables */
+
+.spec-cluster-example .table-wrap {
+  max-height: 200px;
+  overflow: auto;
+  padding: 0;
+}
+
+.spec-cluster-example table {
+  border-collapse: collapse;
+  display: table;
+  margin: 0;
+  width: 100%;
+}
+
+.spec-cluster-example th,
+.spec-cluster-example td {
+  border: none;
+  border-bottom: 1px solid var(--ex-border);
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.spec-cluster-example thead th {
+  background: var(--ex-surface);
+  color: var(--ex-muted);
+  font-size: 12px;
+  font-weight: 600;
+  position: sticky;
+  text-transform: uppercase;
+  top: 0;
+  z-index: 1;
+}
+
+/* Infima stripes table rows; these tables mark hover and selection instead */
+.spec-cluster-example tbody tr {
+  background: transparent;
+}
+
+.spec-cluster-example tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.spec-cluster-example tbody tr:hover {
+  background: var(--ex-control);
+}
+
+.spec-cluster-example tr.selected {
+  background: color-mix(in srgb, var(--ex-accent) 12%, transparent);
+}
+
+.spec-cluster-example td.mono {
+  font-size: 12px;
+}
+
+.spec-cluster-example td.center,
+.spec-cluster-example th.center {
+  text-align: center;
+}
+
+/* a failed render, from the error boundary */
+
+.spec-cluster-example[role="alert"] {
+  align-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: auto;
+  padding: 1rem;
+}
+
+.spec-cluster-example[role="alert"] p {
+  margin: 0;
+}
+
+.spec-cluster-example[role="alert"] pre {
+  align-self: stretch;
+  color: var(--ex-danger);
+}

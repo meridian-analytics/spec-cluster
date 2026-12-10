@@ -43,9 +43,9 @@ export function Fallback(props: Reb.FallbackProps) {
     console.error(props.error)
   }, [props.error])
   return (
-    <div role="alert">
+    <div className="spec-cluster-example" role="alert">
       <p>Something went wrong:</p>
-      <pre style={{ color: "red" }}>
+      <pre>
         {props.error instanceof Error
           ? props.error.message
           : String(props.error)}
@@ -70,9 +70,7 @@ export function SpecDemoApp(props: SpecDemoAppProps) {
       <Configurator.Provider>
         <Selection.Provider>
           <Focus.Provider>
-            <FocusModal />
             <DemoScene />
-            <Interface />
           </Focus.Provider>
         </Selection.Provider>
       </Configurator.Provider>
@@ -83,18 +81,24 @@ export function SpecDemoApp(props: SpecDemoAppProps) {
 function DemoScene() {
   const focus = Focus.useContext()
   return (
-    <Scene
-      controls={{
-        minAzimuthAngle: -Math.PI / 4,
-        maxAzimuthAngle: Math.PI / 4,
-        minPolarAngle: Math.PI / 6,
-        maxPolarAngle: Math.PI - Math.PI / 6,
-        maxDistance: 120,
-        minDistance: 5,
-      }}
-      onSpecClick={point => {
-        focus.setFocusedItem(point)
-      }}
-    />
+    <div className="spec-cluster-example">
+      <Scene
+        controls={{
+          minAzimuthAngle: -Math.PI / 4,
+          maxAzimuthAngle: Math.PI / 4,
+          minPolarAngle: Math.PI / 6,
+          maxPolarAngle: Math.PI - Math.PI / 6,
+          maxDistance: 120,
+          minDistance: 5,
+        }}
+        onSpecClick={point => {
+          focus.setFocusedItem(point)
+        }}
+      />
+      <aside>
+        <Interface className="panel" />
+      </aside>
+      <FocusModal />
+    </div>
   )
 }

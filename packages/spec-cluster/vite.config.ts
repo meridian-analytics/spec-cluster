@@ -12,9 +12,6 @@ export default Vite.defineConfig({
     minify: false,
     rolldownOptions: {
       external: [
-        "@emotion/react",
-        "@emotion/styled",
-        "@mui/material",
         "@react-three/drei",
         "@react-three/fiber",
         "react-dom",

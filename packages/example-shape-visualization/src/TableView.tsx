@@ -1,75 +1,48 @@
-import * as M from "@mui/material"
 import { Selection, UserData } from "spec-cluster"
 import type { UserProperties } from "./demo"
 
 export default function TableView() {
   const userData = UserData.useContext<UserProperties>()
   const selection = Selection.useContext()
-  const selectedIds = Array.from(selection.selection)
-  const selectedId = selectedIds[0]
-  const spectrogram =
-    selectedId == null ? undefined : userData.spectrograms.get(selectedId)
-
-  //need to refactor this error message
-  // if (spectrogram == null) {
-  //   throw Error(`TableView could not find spectrogram by id: ${selectedId}`)
-  // }
+  const selected = Array.from(selection.selection, id =>
+    userData.spectrograms.get(id),
+  ).filter(spectrogram => spectrogram != null)
   return (
-    <div
-      style={{
-        position: "absolute",
-        bottom: 0,
-        left: 0,
-        right: 0,
-        zIndex: 10,
-      }}
-    >
-      <M.TableContainer component={M.Paper} style={{ maxHeight: "200px" }}>
-        <M.Table stickyHeader>
-          <M.TableHead>
-            <M.TableRow>
-              {/* need to change entries to high level data */}
-              <M.TableCell style={{ fontWeight: "bold" }}>Filename</M.TableCell>
-              <M.TableCell style={{ fontWeight: "bold" }}>Dim1</M.TableCell>
-              <M.TableCell style={{ fontWeight: "bold" }}>Dim2</M.TableCell>
-              <M.TableCell style={{ fontWeight: "bold" }}>Dim3</M.TableCell>
-              <M.TableCell style={{ fontWeight: "bold" }}>Color</M.TableCell>
-              <M.TableCell style={{ fontWeight: "bold" }}>
-                Location(Made Up)
-              </M.TableCell>
-              <M.TableCell style={{ fontWeight: "bold" }}>Label</M.TableCell>
-            </M.TableRow>
-          </M.TableHead>
-          <M.TableBody>
-            {selectedIds.length === 0 ? (
-              <M.TableRow>
-                <M.TableCell colSpan={7}>No spectrograms selected</M.TableCell>
-              </M.TableRow>
-            ) : (
-              selectedIds.map(id => {
-                const spectrogram = userData.spectrograms.get(id)
-                return spectrogram ? (
-                  <M.TableRow key={id}>
-                    <M.TableCell>{spectrogram.id}</M.TableCell>
-                    <M.TableCell>{spectrogram.dim1}</M.TableCell>
-                    <M.TableCell>{spectrogram.dim2}</M.TableCell>
-                    <M.TableCell>{spectrogram.dim3}</M.TableCell>
-                    <M.TableCell>{spectrogram.color ?? "blue"}</M.TableCell>
-                    <M.TableCell>
-                      {spectrogram.properties.flocation}
-                    </M.TableCell>
-                    <M.TableCell>{spectrogram.label}</M.TableCell>
-                  </M.TableRow>
-                ) : (
-                  <M.TableRow key={id}>
-                    <M.TableCell colSpan={7}>No data available</M.TableCell>
-                  </M.TableRow>
-                )
-              })
-            )}
-          </M.TableBody>
-        </M.Table>
-      </M.TableContainer>
-    </div>
+    <footer className="panel table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Filename</th>
+            <th>Dim1</th>
+            <th>Dim2</th>
+            <th>Dim3</th>
+            <th>Color</th>
+            <th>Location (made up)</th>
+            <th>Label</th>
+          </tr>
+        </thead>
+        <tbody>
+          {selected.length == 0 ? (
+            <tr>
+              <td className="muted" colSpan={7}>
+                No spectrograms selected
+              </td>
+            </tr>
+          ) : (
+            selected.map(spectrogram => (
+              <tr key={spectrogram.id}>
+                <td>{spectrogram.id}</td>
+                <td className="mono">{spectrogram.dim1}</td>
+                <td className="mono">{spectrogram.dim2}</td>
+                <td className="mono">{spectrogram.dim3}</td>
+                <td>{spectrogram.color ?? "blue"}</td>
+                <td>{spectrogram.properties.flocation}</td>
+                <td>{spectrogram.label}</td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+    </footer>
   )
 }

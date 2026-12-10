@@ -45,9 +45,9 @@ export function Fallback(props: Reb.FallbackProps) {
     console.error(props.error)
   }, [props.error])
   return (
-    <div role="alert">
+    <div className="spec-cluster-example" role="alert">
       <p>Something went wrong:</p>
-      <pre style={{ color: "red" }}>
+      <pre>
         {props.error instanceof Error
           ? props.error.message
           : String(props.error)}
@@ -69,7 +69,6 @@ export function DemoApp() {
         <Selection.Provider>
           <ClickMode.Provider>
             <DemoScene />
-            <Interface />
           </ClickMode.Provider>
         </Selection.Provider>
       </Configurator.Provider>
@@ -80,9 +79,7 @@ export function DemoApp() {
 function DemoScene() {
   const selection = Selection.useContext()
   return (
-    <>
-      <TableView />
-      {selection.selection.size >= 1 && <MultiSelectEditor />}
+    <div className="spec-cluster-example">
       <Scene
         controls={{
           minAzimuthAngle: -Math.PI / 4,
@@ -93,6 +90,11 @@ function DemoScene() {
           minDistance: 5,
         }}
       />
-    </>
+      <aside>
+        <Interface className="panel" />
+        {selection.selection.size >= 1 && <MultiSelectEditor />}
+      </aside>
+      <TableView />
+    </div>
   )
 }

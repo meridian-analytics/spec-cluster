@@ -1,4 +1,3 @@
-import * as M from "@mui/material"
 import * as React from "react"
 import { Selection } from "spec-cluster"
 import type { UserSpectrogram } from "../../types"
@@ -21,51 +20,41 @@ export default function SpectrogramGroups() {
     return [yes, no]
   }, [files.matchedFiles, selection.selection])
   return (
-    <div
-      style={{
-        height: "60vh",
-        overflowY: "auto",
-      }}
-    >
+    <div className="viewers">
       <Group
-        noRowsOverlay={<M.Typography>Select a reference point</M.Typography>}
+        empty="Select a reference point"
         spectrograms={references}
+        title="References"
       />
       <Group
-        noRowsOverlay={
-          <M.Typography>Select a non-reference point</M.Typography>
-        }
+        empty="Select a non-reference point"
         spectrograms={nonreferences}
+        title="Selection"
       />
     </div>
   )
 }
 
 function Group(props: {
-  noRowsOverlay?: React.ReactNode
+  empty: string
   spectrograms: UserSpectrogram[]
+  title: string
 }) {
   // todo: use IntersectionObserver to track which spectrogram is in view
   return (
-    <div
-      children={
-        props.spectrograms.length == 0
-          ? (props.noRowsOverlay ?? (
-              <M.Typography>Select a spectrogram</M.Typography>
-            ))
-          : props.spectrograms.flatMap(f =>
-              f.audio instanceof File && f.image instanceof File
-                ? [<SpectrogramInstance key={f.id} spectrogram={f} />]
-                : [],
-            )
-      }
-      style={{
-        display: "flex",
-        flexDirection: "row",
-        scrollSnapType: "x mandatory",
-        height: "30vh",
-        overflowX: "scroll",
-      }}
-    />
+    <section>
+      <h2>{props.title}</h2>
+      {props.spectrograms.length == 0 ? (
+        <p className="muted">{props.empty}</p>
+      ) : (
+        <div className="viewer-row">
+          {props.spectrograms.flatMap(f =>
+            f.audio instanceof File && f.image instanceof File
+              ? [<SpectrogramInstance key={f.id} spectrogram={f} />]
+              : [],
+          )}
+        </div>
+      )}
+    </section>
   )
 }

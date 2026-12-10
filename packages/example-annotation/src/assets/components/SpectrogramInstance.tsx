@@ -9,18 +9,18 @@ type SpectrogramInstanceProps = {
 
 export default function SpectrogramInstance(props: SpectrogramInstanceProps) {
   return (
-    <div className="spectrogram-instance">
-      <p>{props.spectrogram.id}</p>
+    <figure className="viewer">
+      <figcaption className="mono">{props.spectrogram.id}</figcaption>
       {/* a file that fails to load or decode takes down only its own viewer */}
       <ReactErrorBoundary.ErrorBoundary FallbackComponent={Fallback}>
-        <React.Suspense fallback="Loading audio...">
+        <React.Suspense fallback={<p className="muted">Loading audio...</p>}>
           <AppProvider {...props}>
             <Visualizer image={props.spectrogram.image} />
             <AudioControls />
           </AppProvider>
         </React.Suspense>
       </ReactErrorBoundary.ErrorBoundary>
-    </div>
+    </figure>
   )
 }
 

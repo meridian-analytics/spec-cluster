@@ -30,5 +30,13 @@ export default function FileUpload() {
     }
   }
 
-  return <input type="file" onChange={handleFileChange} webkitdirectory />
+  return (
+    <div className="panel">
+      <h1>Open a dataset</h1>
+      <p className="muted">
+        Choose a folder that holds a CSV file and the images and audio it lists.
+      </p>
+      <input onChange={handleFileChange} type="file" webkitdirectory />
+    </div>
+  )
 }

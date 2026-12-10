@@ -7,9 +7,6 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.7",
-    "@emotion/react": "^11.14.0",
-    "@emotion/styled": "^11.14.1",
-    "@mui/material": "^9.6.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@types/react": "^19.3.0",
@@ -25,7 +22,8 @@
     ".": {
       "import": "./dist/index.js",
       "types": "./dist/index.d.ts"
-    }
+    },
+    "./style.css": "./style.css"
   },
   "scripts": {
     "build": "vite build && tsc --project tsconfig.build.json",
@@ -39,9 +37,6 @@
   ],
   "type": "module",
   "peerDependencies": {
-    "@emotion/react": "^11.14.0",
-    "@emotion/styled": "^11.14.1",
-    "@mui/material": "^9.6.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "react": "^19.3.1",

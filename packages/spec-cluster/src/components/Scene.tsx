@@ -11,6 +11,8 @@ import type { Spectrogram } from "./Spectrogram"
 import { ShapeType } from "./Spectrogram"
 
 export type SceneProps = {
+  className?: string // added to "scene"
+  style?: React.CSSProperties
   camera?: {
     position?: Three.Vector3
   }
@@ -36,6 +38,8 @@ export default function Scene(props: SceneProps) {
   return (
     <Three.Canvas
       camera={{ position: props.camera?.position ?? [0, 0, 100] }}
+      className={props.className ? `scene ${props.className}` : "scene"}
+      style={props.style}
       onPointerMissed={selection.clearSelection}
     >
       <Suspense fallback={null}>
@@ -108,7 +112,7 @@ function Shape(props: ShapeProps) {
       ]}
       onClick={props.onClick}
     >
-      {isSelected && (
+      {isSelected && props.spectrogram.label && (
         <mesh scale={[1.3, 1.3, 1.3]}>
           {geometry}
           <meshBasicMaterial color="black" side={BackSide} />
@@ -118,10 +122,8 @@ function Shape(props: ShapeProps) {
         {geometry}
         <meshStandardMaterial color={props.spectrogram.color ?? "Blue"} />
       </mesh>
-      {isSelected && (
-        <Html>
-          <div>{props.spectrogram.label}</div>
-        </Html>
+      {isSelected && props.spectrogram.label && (
+        <Html className="scene-label">{props.spectrogram.label}</Html>
       )}
     </group>
   )
@@ -185,10 +187,8 @@ function Spec(props: SpecProps) {
         ]}
       />
       <meshStandardMaterial map={texture} />
-      {showId && (
-        <Html>
-          <div>{props.spectrogram.label}</div>
-        </Html>
+      {showId && props.spectrogram.label && (
+        <Html className="scene-label">{props.spectrogram.label}</Html>
       )}
     </mesh>
   )

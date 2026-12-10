@@ -1,60 +1,54 @@
-import * as M from "@mui/material"
+import * as React from "react"
 import * as FileContext from "../contexts/File"
 
+/** lists the CSV rows whose files were not in the opened folder */
 export default function UnmatchedFiles() {
   const { unmatchedFiles, setUnmatchedFiles } = FileContext.useContext()
-  const isModalOpen = unmatchedFiles.length > 0
+  const ref = React.useRef<HTMLDialogElement>(null)
+  const open = unmatchedFiles.length > 0
   const onClose = () => setUnmatchedFiles([])
+  React.useEffect(() => {
+    if (open && ref.current?.open == false) ref.current.showModal()
+  }, [open])
+  if (!open) return null
   return (
-    <M.Dialog open={isModalOpen} onClose={onClose}>
-      <M.DialogTitle sx={{ color: "red" }}>Unmatched Files</M.DialogTitle>
-      <M.DialogContent>
-        <p>The following files were not found in the uploaded folder:</p>
-        <M.TableContainer component={M.Paper}>
-          <M.Table>
-            <M.TableHead>
-              <M.TableRow>
-                <TableHeader children="LineNo" />
-                <TableHeader children="Image" />
-                <TableHeader children="Audio" />
-              </M.TableRow>
-            </M.TableHead>
-            <M.TableBody>
-              {unmatchedFiles.map(spec => (
-                <M.TableRow key={spec.id}>
-                  <M.TableCell>
-                    {spec.properties?.lineNumber ?? spec.id}
-                  </M.TableCell>
-                  <M.TableCell>
-                    {spec.properties?.image || "missing_image"}
-                  </M.TableCell>
-                  <M.TableCell>
-                    {spec.properties?.audio || "missing_audio"}
-                  </M.TableCell>
-                </M.TableRow>
-              ))}
-            </M.TableBody>
-          </M.Table>
-        </M.TableContainer>
-      </M.DialogContent>
-      <M.DialogActions>
-        <M.Button onClick={onClose} color="primary">
-          Close
-        </M.Button>
-      </M.DialogActions>
-    </M.Dialog>
-  )
-}
-
-function TableHeader(props: { children: string }) {
-  return (
-    <M.TableCell
-      sx={{
-        fontWeight: "bold",
-        backgroundColor: "#f0f0f0",
+    // biome-ignore lint/a11y/useKeyWithClickEvents: the dialog closes on Escape by itself
+    <dialog
+      // a click on the backdrop lands on the dialog itself
+      onClick={e => {
+        if (e.target == e.currentTarget) onClose()
       }}
+      // Escape closes the dialog
+      onClose={onClose}
+      ref={ref}
     >
-      {props.children}
-    </M.TableCell>
+      <header>
+        <h3>Unmatched files</h3>
+        <button children="Close" onClick={onClose} type="button" />
+      </header>
+      <div>
+        <p>The following files were not found in the opened folder:</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Line</th>
+              <th>Image</th>
+              <th>Audio</th>
+            </tr>
+          </thead>
+          <tbody>
+            {unmatchedFiles.map(spec => (
+              <tr key={spec.id}>
+                <td className="mono">
+                  {spec.properties?.lineNumber ?? spec.id}
+                </td>
+                <td>{spec.properties?.image || "missing_image"}</td>
+                <td>{spec.properties?.audio || "missing_audio"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </dialog>
   )
 }

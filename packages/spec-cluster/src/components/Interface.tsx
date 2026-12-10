@@ -1,8 +1,9 @@
-import * as M from "@mui/material"
+import type * as React from "react"
 import * as Configurator from "../contexts/Configurator"
 
 export type InterfaceProps = {
-  sx?: M.StackProps["sx"]
+  className?: string // added to "interface"
+  style?: React.CSSProperties
   xmax?: number
   xmin?: number
   ymax?: number
@@ -14,73 +15,57 @@ export type InterfaceProps = {
 export default function Interface(props: InterfaceProps) {
   const config = Configurator.useContext()
   return (
-    <M.Stack
-      sx={{
-        backgroundColor: M.colors.grey[800],
-        borderRadius: 3,
-        color: "white",
-        margin: 2,
-        padding: 3,
-        position: "absolute",
-        right: 0,
-        spacing: 3,
-        top: 0,
-        ...props.sx,
-      }}
+    <fieldset
+      className={props.className ? `interface ${props.className}` : "interface"}
+      style={props.style}
     >
-      <M.FormControl>
-        <M.FormLabel sx={{ color: "white" }}>Scale Axes</M.FormLabel>
-        <M.Typography>x-axis</M.Typography>
-        <Slider
-          max={props.xmax}
-          min={props.xmin}
-          setValue={config.setScaleX}
-          value={config.scaleX}
-        />
-        <M.Typography>y-axis</M.Typography>
-        <Slider
-          max={props.ymax}
-          min={props.ymin}
-          setValue={config.setScaleY}
-          value={config.scaleY}
-        />
-        <M.Typography>z-axis</M.Typography>
-        <Slider
-          max={props.zmax}
-          min={props.zmin}
-          setValue={config.setScaleZ}
-          value={config.scaleZ}
-        />
-      </M.FormControl>
-    </M.Stack>
+      <legend>Scale Axes</legend>
+      <Slider
+        label="x-axis"
+        max={props.xmax}
+        min={props.xmin}
+        setValue={config.setScaleX}
+        value={config.scaleX}
+      />
+      <Slider
+        label="y-axis"
+        max={props.ymax}
+        min={props.ymin}
+        setValue={config.setScaleY}
+        value={config.scaleY}
+      />
+      <Slider
+        label="z-axis"
+        max={props.zmax}
+        min={props.zmin}
+        setValue={config.setScaleZ}
+        value={config.scaleZ}
+      />
+    </fieldset>
   )
 }
 
 type SliderProps = {
-  max?: M.SliderProps["max"]
-  min?: M.SliderProps["min"]
+  label: string
+  max?: number
+  min?: number
   setValue: (value: number) => void
-  sx?: M.SliderProps["sx"]
   value: number
 }
 
 function Slider(props: SliderProps) {
   return (
-    <M.Slider
-      sx={{
-        width: "250px",
-        ...props.sx,
-      }}
-      step={0.01}
-      min={props.min ?? 1}
-      max={props.max ?? 5}
-      size="small"
-      valueLabelDisplay="auto"
-      value={props.value}
-      onChange={(_, value) => {
-        // a single-thumb slider reports a number
-        if (typeof value == "number") props.setValue(value)
-      }}
-    />
+    <label>
+      <span>{props.label}</span>
+      <input
+        max={props.max ?? 5}
+        min={props.min ?? 1}
+        onChange={e => props.setValue(e.target.valueAsNumber)}
+        step={0.01}
+        type="range"
+        value={props.value}
+      />
+      <output>{props.value.toFixed(2)}</output>
+    </label>
   )
 }

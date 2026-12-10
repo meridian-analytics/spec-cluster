@@ -1,3 +1,4 @@
+import "spec-cluster/style.css"
 import "@meridian-analytics/specviz/style.css"
 import * as React from "react"
 import * as ReactDOM from "react-dom/client"

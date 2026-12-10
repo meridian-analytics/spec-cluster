@@ -39,60 +39,27 @@ function Provider(props: { children: React.ReactNode }) {
   )
 }
 
-function Viewer() {
-  return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "row",
-        height: "100%",
-      }}
-    >
-      <div
-        children={<SpectrogramGroups />}
-        style={{
-          boxShadow: "0 0 10px 0 rgba(0, 0, 0, 0.3)",
-          height: "100%",
-          width: "30vw",
-        }}
-      />
-      <div
-        children={<Cluster />}
-        style={{
-          flexGrow: 1,
-          height: "100%",
-        }}
-      />
-    </div>
-  )
-}
-
 function App() {
   const files = FileContext.useContext()
-  const hasFiles = files.matchedFiles.length > 0
+  if (files.matchedFiles.length == 0)
+    return (
+      <div className="spec-cluster-example annotation-app empty">
+        <FileUpload />
+        <UnmatchedFiles />
+      </div>
+    )
   return (
-    <>
-      <div
-        children={hasFiles ? <Viewer /> : <FileUpload />}
-        style={{
-          backgroundColor: "#fafafa",
-          height: "60vh",
-          width: "100%",
-        }}
-      />
-      <div
-        children={hasFiles ? <Table /> : <p>No data available</p>}
-        style={{
-          position: "absolute",
-          top: "60vh",
-          height: "40vh",
-          width: "100%",
-          zIndex: 10,
-        }}
-      />
-      {hasFiles && <Interface xmax={10} />}
+    <div className="spec-cluster-example annotation-app">
+      <SpectrogramGroups />
+      <div className="cluster">
+        <Cluster />
+        <aside>
+          <Interface className="panel" xmax={10} />
+        </aside>
+      </div>
+      <Table />
       <UnmatchedFiles />
-    </>
+    </div>
   )
 }
 
@@ -101,9 +68,9 @@ export function Fallback(props: ReactErrorBoundary.FallbackProps) {
     console.error(props.error)
   }, [props.error])
   return (
-    <div role="alert">
+    <div className="spec-cluster-example" role="alert">
       <p>Something went wrong:</p>
-      <pre style={{ color: "red" }}>
+      <pre>
         {props.error instanceof Error
           ? props.error.message
           : String(props.error)}

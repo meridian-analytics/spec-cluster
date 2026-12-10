@@ -259,15 +259,16 @@ Below is an example of how it is used in the spec visualization demo.
 ```
 
 ## <a name="interface"></a> interface
-The `Interface` component utilizes Material-UI (MUI) to provide a user interface for adjusting scale values along three axes (x, y, and z). It integrates with the `Configurator` context to manage the scale states.
+The `Interface` component provides sliders for the scale of the three axes (x, y, and z). It integrates with the `Configurator` context to manage the scale states.
 
 #### Usage
-To use the `Interface` component, simply import it and include it in your component tree. You can also pass additional styles via the `sx` prop if needed.
+Import the default stylesheet once, then include `Interface` in your component tree. It renders a `<fieldset class="interface">` with native range inputs and has no position or background of its own; style it with the `className` prop or the `--spec-cluster-*` tokens in `style.css`.
 
-```javascript
-import Interface from './path/to/Interface';
+```tsx
+import { Interface } from "spec-cluster"
+import "spec-cluster/style.css"
 
-<Interface sx={{ customStyle }} />
+<Interface className="my-panel" xmax={10} />
 ```
 
 <small>[back to top](#top)</small>

@@ -1,0 +1,98 @@
+/*
+ * spec-cluster default stylesheet
+ *
+ * Every color and font is a --spec-cluster-* custom property. Override the
+ * tokens (on :root or any ancestor) to theme the components; the class names
+ * below are there for anything the tokens don't cover.
+ */
+
+:root {
+  /* scene */
+  --spec-cluster-scene-background: transparent;
+
+  /* labels of selected points (drawn over the scene) */
+  --spec-cluster-label-background: rgba(255, 255, 255, 0.85);
+  --spec-cluster-label-color: #18181b;
+  --spec-cluster-label-font:
+    12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* interface (the axis scale sliders) */
+  --spec-cluster-interface-accent: #0d9488;
+  --spec-cluster-interface-gap: 0.5rem;
+}
+
+:root[data-theme="dark"] {
+  --spec-cluster-label-background: rgba(9, 9, 11, 0.75);
+  --spec-cluster-label-color: #fafafa;
+  --spec-cluster-interface-accent: #2dd4bf;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --spec-cluster-label-background: rgba(9, 9, 11, 0.75);
+    --spec-cluster-label-color: #fafafa;
+    --spec-cluster-interface-accent: #2dd4bf;
+  }
+}
+
+/*
+ * scene: fills its box. Labels are HTML elements stacked over the canvas
+ * with large z-indexes; isolation keeps them under the rest of the page
+ */
+
+.scene {
+  background: var(--spec-cluster-scene-background);
+  isolation: isolate;
+}
+
+.scene-label {
+  background: var(--spec-cluster-label-background);
+  border-radius: 4px;
+  color: var(--spec-cluster-label-color);
+  font: var(--spec-cluster-label-font);
+  padding: 0.1rem 0.35rem;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/*
+ * interface: a <fieldset> with one row per axis, each a <label> holding the
+ * axis name, a native range input and the value in an <output>. Text
+ * inherits its color and font; position and surface are the page's choice
+ */
+
+.interface {
+  align-items: center;
+  border: none;
+  display: grid;
+  gap: var(--spec-cluster-interface-gap);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  margin: 0;
+  min-inline-size: 0;
+  padding: 0;
+}
+
+/* floated, a legend is an ordinary grid item: a heading row inside the
+   fieldset's box, not a caption set into its border */
+.interface legend {
+  float: left;
+  font-weight: 600;
+  grid-column: 1 / -1;
+  padding: 0;
+}
+
+/* the label's children are the grid's cells */
+.interface label {
+  display: contents;
+}
+
+.interface input {
+  accent-color: var(--spec-cluster-interface-accent);
+  margin: 0;
+  min-width: 0;
+}
+
+.interface output {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
