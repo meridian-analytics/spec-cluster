@@ -66,7 +66,7 @@ export function useContext(): Context {
 
 export type SliderProps = {
   axis: Axis
-  className?: string // added to "scale-slider"
+  className?: string // added to "spec-cluster-scale-slider"
   label?: string // default: "x-axis", "y-axis" or "z-axis"
   max?: number // default: 5
   min?: number // default: 1
@@ -82,7 +82,9 @@ export function Slider(props: SliderProps) {
   return (
     <label
       className={
-        props.className ? `scale-slider ${props.className}` : "scale-slider"
+        props.className
+          ? `spec-cluster-scale-slider ${props.className}`
+          : "spec-cluster-scale-slider"
       }
       style={props.style}
     >

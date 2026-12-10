@@ -25,7 +25,7 @@ export function Fallback(props: Reb.FallbackProps) {
     console.error(props.error)
   }, [props.error])
   return (
-    <div className="spec-cluster-example" role="alert">
+    <div className="example-app" role="alert">
       <p>Something went wrong:</p>
       <pre>
         {props.error instanceof Error
@@ -51,7 +51,7 @@ export function SpecDemoApp(props: SpecDemoAppProps) {
   const [focused, setFocused] = React.useState<null | Row>(null)
   return (
     <Scale.Provider>
-      <div className="spec-cluster-example">
+      <div className="example-app">
         <Scene>
           <Lights />
           <Controls

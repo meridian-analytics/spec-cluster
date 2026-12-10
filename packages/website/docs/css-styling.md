@@ -36,15 +36,25 @@ To restyle spec-cluster, override the tokens on `:root` or on any ancestor eleme
 
 `style.css` ships dark values for the label, selection and slider accent tokens. They apply when `<html data-theme="dark">` is set (as Docusaurus does), or when the system prefers dark and no `data-theme="light"` is set.
 
+## Names
+
+spec-cluster shares the page with your application, so it keeps to its own names:
+
+- Every class spec-cluster writes starts with `spec-cluster-`, and every custom property with `--spec-cluster-`.
+- Your application defines no class or property of its own under those prefixes. You may *use* them: select one in your CSS, or set a token.
+- In `style.css`, every selector starts at a `.spec-cluster-*` class. The only exception is `:root`, which holds the tokens. No rule can match an element outside a spec-cluster component, whatever your application calls its own elements.
+- Inherited properties, such as `color` and `font`, are set only on the elements that draw.
+
 ## Class names
 
-A `className` prop on `Scene`, `Label` or `Scale.Slider` is added to its root's class.
+A `className` prop on `Scene`, `Label`, `Scale.Slider` or `Camera.Zoom` is added to its root's class.
 
 ```css
-.scene            /* Scene root <div>, around the <canvas> */
-.scene-label      /* a Label: HTML over the scene, at a point */
-.scene-selection  /* the box dragged by Select */
-.scale-slider     /* Scale.Slider root <label> */
+.spec-cluster-scene            /* Scene root <div>, around the <canvas> */
+.spec-cluster-scene-label      /* a Label: HTML over the scene, at a point */
+.spec-cluster-scene-selection  /* the box dragged by Select */
+.spec-cluster-scale-slider     /* Scale.Slider root <label> */
+.spec-cluster-camera-zoom      /* Camera.Zoom root <label> */
 ```
 
 `Scene` fills its container, and a `Scale.Slider` fills the width it is given. Layout is the application's choice.

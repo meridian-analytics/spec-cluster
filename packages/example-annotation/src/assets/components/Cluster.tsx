@@ -15,8 +15,16 @@ import {
 } from "spec-cluster"
 import * as FileContext from "../contexts/File"
 
-/** the matched files as points: references are magenta pyramids */
-export default function Cluster() {
+type ClusterProps = {
+  /** the points the viewers show: their outlines blink */
+  shown: (null | string)[]
+}
+
+/**
+ * the matched files as points: references are magenta pyramids. Selected
+ * points are outlined, and the outlines of the ones in the viewers blink
+ */
+export default function Cluster(props: ClusterProps) {
   const files = FileContext.useContext()
   const selection = Selection.useContext()
   return (
@@ -48,6 +56,7 @@ export default function Cluster() {
                   position={[file.dim1, file.dim2, file.dim3]}
                 >
                   <Shape
+                    blink={props.shown.includes(file.id)}
                     color={reference ? "magenta" : "dodgerblue"}
                     selected={selected}
                     shape={reference ? ShapeType.pyramid : ShapeType.sphere}

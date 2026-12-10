@@ -20,7 +20,7 @@ export function Fallback(props: Reb.FallbackProps) {
     console.error(props.error)
   }, [props.error])
   return (
-    <div className="spec-cluster-example" role="alert">
+    <div className="example-app" role="alert">
       <p>Something went wrong:</p>
       <pre>
         {props.error instanceof Error
@@ -52,7 +52,7 @@ function Demo() {
   const data = Data.useContext()
   const selection = Selection.useContext()
   return (
-    <div className="spec-cluster-example">
+    <div className="example-app">
       <Scene>
         <Lights />
         <Controls

@@ -4,6 +4,10 @@
  * Every color and font is a --spec-cluster-* custom property. Override the
  * tokens (on :root or any ancestor) to theme the components; the class names
  * below are there for anything the tokens don't cover.
+ *
+ * Every class starts with spec-cluster-, and every selector starts at one of
+ * them (:root holds only the tokens), so no rule here can match an element of
+ * the application's own.
  */
 
 :root {
@@ -49,12 +53,12 @@
  * with large z-indexes; isolation keeps them under the rest of the page
  */
 
-.scene {
+.spec-cluster-scene {
   background: var(--spec-cluster-scene-background);
   isolation: isolate;
 }
 
-.scene-label {
+.spec-cluster-scene-label {
   background: var(--spec-cluster-label-background);
   border-radius: 4px;
   color: var(--spec-cluster-label-color);
@@ -65,7 +69,7 @@
 }
 
 /* the selection box, positioned over the canvas while it is dragged */
-.scene-selection {
+.spec-cluster-scene-selection {
   background: var(--spec-cluster-selection-fill);
   border: 1px solid var(--spec-cluster-selection-stroke);
   pointer-events: none;
@@ -78,8 +82,8 @@
  * so sliders stacked in a column line up. Text inherits its color and font
  */
 
-.scale-slider,
-.camera-zoom {
+.spec-cluster-scale-slider,
+.spec-cluster-camera-zoom {
   align-items: center;
   display: grid;
   gap: var(--spec-cluster-slider-gap);
@@ -89,15 +93,15 @@
     auto;
 }
 
-.scale-slider input,
-.camera-zoom input {
+.spec-cluster-scale-slider input,
+.spec-cluster-camera-zoom input {
   accent-color: var(--spec-cluster-slider-accent);
   margin: 0;
   min-width: 0;
 }
 
-.scale-slider output,
-.camera-zoom output {
+.spec-cluster-scale-slider output,
+.spec-cluster-camera-zoom output {
   font-variant-numeric: tabular-nums;
   text-align: right;
 }

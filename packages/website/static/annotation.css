@@ -15,13 +15,11 @@
  *   references  selection
  *   points
  *
- * Class names here must not be ones specviz styles, because the viewers are
- * specviz components and inherit from their ancestors: the root is
- * .annotation-app, not .annotation, and the panels are .panel-selection and
- * so on, not .selection (specviz's drag rectangle, with a dashed stroke)
+ * The viewers are specviz components. Every class specviz writes starts
+ * with specviz-, so no name here can collide with one of its own
  */
 
-.spec-cluster-example.annotation-app {
+.example-app.annotation-app {
   --gap: 0.75rem;
   display: grid;
   gap: var(--gap) 0;
@@ -105,7 +103,7 @@
 }
 
 @media (max-width: 56rem) {
-  .spec-cluster-example.annotation-app {
+  .example-app.annotation-app {
     gap: var(--gap);
     grid-template-areas:
       "cluster    cluster"
@@ -122,7 +120,7 @@
 }
 
 /* before a folder is opened: the prompt alone, centered */
-.spec-cluster-example.annotation-app.empty {
+.example-app.annotation-app.empty {
   display: grid;
   grid-template: none;
   place-items: center;
@@ -162,24 +160,49 @@
   white-space: nowrap;
 }
 
-.annotation-app .viewer-panel > .grid {
+/* the grid (<Specviz.Grid fill>) takes the height the rest leaves */
+.annotation-app .viewer-panel .specviz-grid {
   --specviz-grid-axis-width: 68px;
-  /* the row's height, which follows the panel's */
-  --specviz-grid-visualization-height: 100%;
-  flex: 1;
-  grid-template-rows: minmax(0, 1fr) var(--specviz-grid-axis-height);
-  min-height: 0;
 }
 
-.annotation-app .viewer-panel > .scrubber,
-.annotation-app .viewer-panel > [role="toolbar"] {
+.annotation-app .viewer-panel .specviz-scrubber,
+.annotation-app .viewer-panel [role="toolbar"] {
   flex: none;
 }
 
-.annotation-app .viewer-panel > .scrubber {
+.annotation-app .viewer-panel .specviz-scrubber {
   border-radius: 3px;
   /* under the spectrogram, not the axis beside it */
   margin-left: calc(68px + var(--specviz-grid-gap));
+}
+
+/* while the audio decodes: the viewer's rows, as pulsing placeholders */
+
+.annotation-app .skeleton {
+  display: contents;
+}
+
+.annotation-app .skeleton .specviz-grid > *,
+.annotation-app .skeleton .specviz-scrubber {
+  animation: annotation-skeleton-pulse 1.5s ease-in-out infinite;
+  background: var(--ex-control);
+  border-radius: 4px;
+}
+
+.annotation-app .skeleton .specviz-scrubber {
+  cursor: default;
+}
+
+@keyframes annotation-skeleton-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .annotation-app .skeleton * {
+    animation: none;
+  }
 }
 
 /* the cluster: the scene fills the panel under its heading */

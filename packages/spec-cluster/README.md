@@ -262,7 +262,7 @@ Below is an example of how it is used in the spec visualization demo.
 `Scale.Slider` is a slider for the scale of one axis (x, y or z). It reads and updates the `Scale` context.
 
 #### Usage
-Import the default stylesheet once, then render the sliders inside a `Scale.Provider`, grouped by your own markup. Each renders a `<label class="scale-slider">` with a native range input; style it with the `className` prop or the `--spec-cluster-*` tokens in `style.css`.
+Import the default stylesheet once, then render the sliders inside a `Scale.Provider`, grouped by your own markup. Each renders a `<label class="spec-cluster-scale-slider">` with a native range input; style it with the `className` prop or the `--spec-cluster-*` tokens in `style.css`.
 
 ```tsx
 import { Scale } from "spec-cluster"

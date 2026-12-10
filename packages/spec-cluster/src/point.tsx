@@ -1,7 +1,7 @@
 import { Html, useTexture } from "@react-three/drei"
-import type * as Fiber from "@react-three/fiber"
+import * as Fiber from "@react-three/fiber"
 import * as React from "react"
-import { BackSide } from "three"
+import { BackSide, type Mesh } from "three"
 import * as Scale from "./scale"
 
 export enum ShapeType {
@@ -47,8 +47,17 @@ export function Point(props: PointProps) {
   )
 }
 
+/** the outline of a selected Shape: amber, clear of most fills */
+const HIGHLIGHT = "#f59e0b"
+
 export type ShapeProps = {
+  /**
+   * the outline pulses, to mark one point among the selected: the one in
+   * focus, or shown elsewhere on the page. Outlines it without `selected`
+   */
+  blink?: boolean
   color?: string // default: "blue"
+  outlineColor?: string // default: amber
   selected?: boolean // draws an outline
   shape?: ShapeType // default: sphere
   size?: number // default: 0.9
@@ -64,12 +73,14 @@ export function Shape(props: ShapeProps) {
   )
   return (
     <>
-      {props.selected && (
-        // the outline: a larger copy, drawn inside out behind the shape
-        <mesh scale={[1.3, 1.3, 1.3]} userData={{ id }}>
+      {(props.selected || props.blink) && (
+        <Outline
+          blink={props.blink ?? false}
+          color={props.outlineColor ?? HIGHLIGHT}
+          id={id}
+        >
           {geometry}
-          <meshBasicMaterial color="black" side={BackSide} />
-        </mesh>
+        </Outline>
       )}
       <mesh userData={{ id }}>
         {geometry}
@@ -77,6 +88,43 @@ export function Shape(props: ShapeProps) {
       </mesh>
     </>
   )
+}
+
+/** the outline's size, as a multiple of the shape's; blinking: up to */
+const OUTLINE = 1.18
+const OUTLINE_BLINK = 1.55
+const BLINK_PERIOD = 0.9 // seconds
+
+/** a larger copy of the shape, drawn inside out behind it */
+function Outline(props: {
+  blink: boolean
+  children: React.ReactNode // the geometry
+  color: string
+  id: string
+}) {
+  const mesh = React.useRef<Mesh>(null)
+  Fiber.useFrame(state => {
+    if (mesh.current == null) return
+    // a still, thicker outline for those who asked for less motion
+    const phase = !props.blink
+      ? 0
+      : reducedMotion()
+        ? 0.5
+        : (1 -
+            Math.cos((state.clock.elapsedTime * 2 * Math.PI) / BLINK_PERIOD)) /
+          2
+    mesh.current.scale.setScalar(OUTLINE + (OUTLINE_BLINK - OUTLINE) * phase)
+  })
+  return (
+    <mesh ref={mesh} scale={OUTLINE} userData={{ id: props.id }}>
+      {props.children}
+      <meshBasicMaterial color={props.color} side={BackSide} />
+    </mesh>
+  )
+}
+
+function reducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches
 }
 
 function ShapeGeometry(props: { shape: ShapeType; size: number }) {
@@ -109,7 +157,7 @@ export function Image(props: ImageProps) {
 
 export type LabelProps = {
   children?: React.ReactNode
-  className?: string // added to "scene-label"
+  className?: string // added to "spec-cluster-scene-label"
 }
 
 /** HTML over the scene, at the point */
@@ -117,7 +165,9 @@ export function Label(props: LabelProps) {
   return (
     <Html
       className={
-        props.className ? `scene-label ${props.className}` : "scene-label"
+        props.className
+          ? `spec-cluster-scene-label ${props.className}`
+          : "spec-cluster-scene-label"
       }
     >
       {props.children}

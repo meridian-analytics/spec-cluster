@@ -3,15 +3,16 @@ import * as Lucide from "lucide-react"
 import * as React from "react"
 import * as ReactErrorBoundary from "react-error-boundary"
 import type { UserSpectrogram } from "../../types"
-import * as Players from "../contexts/Players"
 
 type ViewerProps = {
-  /** names this viewer among the page's players: one plays at a time */
-  player: string
   spectrogram: UserSpectrogram
 }
 
-/** one spectrogram with its audio: the image, a scrubber and a transport */
+/**
+ * one spectrogram with its audio: the image, a scrubber and a transport.
+ * Specviz keeps the page's viewers to one sound at a time: a viewer that
+ * starts playing pauses the others, which keep their position
+ */
 export default function Viewer(props: ViewerProps) {
   return (
     // a file that fails to load or decode takes down only its own viewer
@@ -19,7 +20,7 @@ export default function Viewer(props: ViewerProps) {
       FallbackComponent={Fallback}
       resetKeys={[props.spectrogram.id]}
     >
-      <React.Suspense fallback={<p className="muted">Loading audio...</p>}>
+      <React.Suspense fallback={<Skeleton />}>
         <AudioProvider {...props}>
           <Visualizer image={props.spectrogram.image} />
           <Specviz.Audio.Scrubber />
@@ -27,6 +28,43 @@ export default function Viewer(props: ViewerProps) {
         </AudioProvider>
       </React.Suspense>
     </ReactErrorBoundary.ErrorBoundary>
+  )
+}
+
+/**
+ * shown while the audio decodes: the viewer's own rows as placeholders, so
+ * nothing moves when it arrives
+ */
+function Skeleton() {
+  return (
+    <div
+      aria-busy
+      aria-label="Loading audio"
+      className="skeleton"
+      role="status"
+    >
+      <Specviz.Grid fill>
+        <div className="specviz-axis-y" />
+        <div className="specviz-visualization" />
+        <div className="specviz-axis-x" />
+      </Specviz.Grid>
+      <div className="specviz-scrubber" />
+      <div role="toolbar" aria-label="Audio controls">
+        <fieldset aria-label="Playback">
+          <button disabled type="button">
+            <Lucide.Rewind size="1.25em" aria-hidden />
+          </button>
+          <button disabled type="button">
+            <Lucide.Play size="1.25em" aria-hidden />
+          </button>
+        </fieldset>
+        <button disabled type="button">
+          <Lucide.Repeat size="1.25em" aria-hidden />
+        </button>
+        <div className="spacer" />
+        <div className="mono muted">Loading…</div>
+      </div>
+    </div>
   )
 }
 
@@ -41,7 +79,6 @@ function AudioProvider(props: ViewerProps & { children: React.ReactNode }) {
   const buffer = React.use(Specviz.Audio.load(props.spectrogram.audio))
   return (
     <Specviz.Audio.Provider buffer={buffer}>
-      <ExclusivePlayback player={props.player} />
       <Specviz.Axis.Provider
         children={props.children}
         value={{
@@ -51,11 +88,6 @@ function AudioProvider(props: ViewerProps & { children: React.ReactNode }) {
       />
     </Specviz.Audio.Provider>
   )
-}
-
-function ExclusivePlayback(props: { player: string }) {
-  Players.useExclusivePlayback(props.player)
-  return null
 }
 
 function AudioControls() {
@@ -88,6 +120,16 @@ function AudioControls() {
           type="button"
         />
       </fieldset>
+      {/* a listening setting: at the end of the file, start again */}
+      <button
+        aria-label="Repeat"
+        aria-pressed={audio.autoRepeat}
+        children={<Lucide.Repeat size="1.25em" aria-hidden />}
+        onClick={_ => audio.setAutoRepeat(!audio.autoRepeat)}
+        title="Repeat"
+        type="button"
+      />
+      <div className="spacer" />
       <div className="mono">
         <Specviz.Audio.Seek /> / {audio.duration.toFixed(2)}s
       </div>
@@ -98,12 +140,13 @@ function AudioControls() {
 function Visualizer(props: { image: UserSpectrogram["image"] }) {
   const src = useImageSrc(props.image)
   return (
-    <Specviz.Grid>
+    // fill: the grid takes the height the panel has left
+    <Specviz.Grid fill>
       <Specviz.Plane.Provider xaxis="seconds" yaxis="hertz">
         <Specviz.Axis.Vertical />
         {src == null ? (
           // holds the viewer's place until the object URL exists
-          <div className="visualization" />
+          <div className="specviz-visualization" />
         ) : (
           <Specviz.Visualization src={src} />
         )}

@@ -8,7 +8,7 @@ import { SelectionMode } from "./selection"
 export type SceneProps = {
   camera?: Fiber.CanvasProps["camera"] // default: at [0, 0, 100]
   children?: React.ReactNode
-  className?: string // added to "scene"
+  className?: string // added to "spec-cluster-scene"
   /** a click that hit nothing in the scene (Select reports its own) */
   onPointerMissed?: (event: MouseEvent) => void
   style?: React.CSSProperties
@@ -22,7 +22,11 @@ export function Scene(props: SceneProps) {
   return (
     <Fiber.Canvas
       camera={props.camera ?? { position: [0, 0, 100] }}
-      className={props.className ? `scene ${props.className}` : "scene"}
+      className={
+        props.className
+          ? `spec-cluster-scene ${props.className}`
+          : "spec-cluster-scene"
+      }
       onPointerMissed={props.onPointerMissed}
       style={props.style}
     >
@@ -134,7 +138,7 @@ export function Select(props: SelectProps) {
     const parent = canvas.parentElement
     if (parent == null) return
     const box = document.createElement("div")
-    box.className = "scene-selection"
+    box.className = "spec-cluster-scene-selection"
     let start: null | { x: number; y: number; mode: SelectionMode } = null
     // the controls, switched off for the length of the drag
     let paused: null | { enabled: boolean } = null

@@ -59,7 +59,7 @@ export function useOptionalContext(): null | Context {
 }
 
 export type ZoomProps = {
-  className?: string // added to "camera-zoom"
+  className?: string // added to "spec-cluster-camera-zoom"
   label?: string // default: "zoom"
   style?: React.CSSProperties
 }
@@ -78,7 +78,9 @@ export function Zoom(props: ZoomProps) {
   return (
     <label
       className={
-        props.className ? `camera-zoom ${props.className}` : "camera-zoom"
+        props.className
+          ? `spec-cluster-camera-zoom ${props.className}`
+          : "spec-cluster-camera-zoom"
       }
       style={props.style}
     >

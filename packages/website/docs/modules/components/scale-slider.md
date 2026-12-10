@@ -26,7 +26,7 @@ import "spec-cluster/style.css"
 ```ts
 type SliderProps = {
   axis: "x" | "y" | "z"
-  className?: string // added to "scale-slider"
+  className?: string // added to "spec-cluster-scale-slider"
   label?: string // default: "x-axis", "y-axis" or "z-axis"
   max?: number // default: 5
   min?: number // default: 1
@@ -36,4 +36,4 @@ type SliderProps = {
 ```
 
 ### Markup and styling
-`Scale.Slider` renders a `<label class="scale-slider">` holding the axis name, a native `<input type="range">` and the value in an `<output>`. The name's column has a fixed width, so sliders stacked in a column line up. See [CSS Styling](../../css-styling.md) for the tokens.
+`Scale.Slider` renders a `<label class="spec-cluster-scale-slider">` holding the axis name, a native `<input type="range">` and the value in an `<output>`. The name's column has a fixed width, so sliders stacked in a column line up. See [CSS Styling](../../css-styling.md) for the tokens.

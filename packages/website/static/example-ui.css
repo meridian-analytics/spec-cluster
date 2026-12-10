@@ -1,5 +1,5 @@
 /*
- * shared UI for the spec-cluster examples, scoped to .spec-cluster-example
+ * shared UI for the spec-cluster examples, scoped to .example-app
  *
  * Tokens fall back from Docusaurus/Infima variables, so inside the docs the
  * examples follow the site theme (including dark mode). Standalone, the
@@ -15,7 +15,7 @@
  * row of buttons, aria-pressed for toggles, .mono for numbers.
  */
 
-.spec-cluster-example {
+.example-app {
   --ex-surface: var(--ifm-background-surface-color, #ffffff);
   --ex-border: var(--ifm-color-emphasis-300, #e4e4e7);
   --ex-text: var(--ifm-font-color-base, #18181b);
@@ -44,7 +44,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .spec-cluster-example {
+  .example-app {
     --ex-surface: var(--ifm-background-surface-color, #18181b);
     --ex-border: var(--ifm-color-emphasis-300, #3f3f46);
     --ex-text: var(--ifm-font-color-base, #fafafa);
@@ -57,13 +57,13 @@
   }
 }
 
-.spec-cluster-example * {
+.example-app * {
   box-sizing: border-box;
 }
 
 /* controls over the scene: a column on the right, a strip along the bottom */
 
-.spec-cluster-example aside {
+.example-app aside {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -75,7 +75,7 @@
   width: 16rem;
 }
 
-.spec-cluster-example > footer {
+.example-app > footer {
   bottom: 1rem;
   left: 1rem;
   position: absolute;
@@ -84,21 +84,21 @@
 
 /* surfaces */
 
-.spec-cluster-example .panel {
+.example-app .panel {
   background: var(--ex-surface);
   border: 1px solid var(--ex-border);
   border-radius: var(--ex-radius);
   padding: 0.75rem;
 }
 
-.spec-cluster-example form.panel {
+.example-app form.panel {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
 
 /* a named group of controls */
-.spec-cluster-example fieldset.panel {
+.example-app fieldset.panel {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -108,25 +108,25 @@
 
 /* floated, a legend is an ordinary child: a heading inside the panel, not a
    caption set into its border */
-.spec-cluster-example fieldset.panel > legend {
+.example-app fieldset.panel > legend {
   float: left;
   font-weight: 600;
   padding: 0;
   width: 100%;
 }
 
-.spec-cluster-example .mono {
+.example-app .mono {
   font-family: var(--ex-mono);
   font-variant-numeric: tabular-nums;
 }
 
-.spec-cluster-example .muted {
+.example-app .muted {
   color: var(--ex-muted);
 }
 
 /* buttons */
 
-.spec-cluster-example button {
+.example-app button {
   background: var(--ex-control);
   border: 1px solid var(--ex-border);
   border-radius: 6px;
@@ -140,21 +140,21 @@
     border-color 120ms;
 }
 
-.spec-cluster-example button:focus-visible {
+.example-app button:focus-visible {
   outline: 2px solid var(--ex-accent);
   outline-offset: 2px;
 }
 
-.spec-cluster-example button:disabled {
+.example-app button:disabled {
   cursor: not-allowed;
   opacity: 0.5;
 }
 
-.spec-cluster-example button:hover:not(:disabled, [aria-pressed="true"]) {
+.example-app button:hover:not(:disabled, [aria-pressed="true"]) {
   background: var(--ex-control-hover);
 }
 
-.spec-cluster-example button[aria-pressed="true"] {
+.example-app button[aria-pressed="true"] {
   background: var(--ex-accent);
   border-color: var(--ex-accent);
   color: var(--ex-accent-contrast);
@@ -163,7 +163,7 @@
 /* icon buttons: center the icon; aria-label holds the name when there is
    no caption */
 /* biome-ignore lint/style/noDescendingSpecificity: sets other properties than the state rules above */
-.spec-cluster-example button:has(> svg) {
+.example-app button:has(> svg) {
   align-items: center;
   display: inline-flex;
   /* between the icon and a caption after it */
@@ -174,7 +174,7 @@
 
 /* joined buttons: a fieldset, named by its aria-label */
 
-.spec-cluster-example fieldset[aria-label] {
+.example-app fieldset[aria-label] {
   border: none;
   display: inline-flex;
   margin: 0;
@@ -183,38 +183,37 @@
 }
 
 /* biome-ignore lint/style/noDescendingSpecificity: sets other properties than the state rules above */
-.spec-cluster-example fieldset[aria-label] > button {
+.example-app fieldset[aria-label] > button {
   border-radius: 0;
   margin-left: -1px;
 }
 
-.spec-cluster-example fieldset[aria-label] > button:first-of-type {
+.example-app fieldset[aria-label] > button:first-of-type {
   border-radius: 6px 0 0 6px;
   margin-left: 0;
 }
 
-.spec-cluster-example fieldset[aria-label] > button:last-of-type {
+.example-app fieldset[aria-label] > button:last-of-type {
   border-radius: 0 6px 6px 0;
 }
 
-.spec-cluster-example fieldset[aria-label] > button:only-of-type {
+.example-app fieldset[aria-label] > button:only-of-type {
   border-radius: 6px;
 }
 
-.spec-cluster-example fieldset[aria-label] > button[aria-pressed="true"] {
+.example-app fieldset[aria-label] > button[aria-pressed="true"] {
   position: relative;
   z-index: 1;
 }
 
-.spec-cluster-example .spacer {
+.example-app .spacer {
   flex-grow: 1;
 }
 
 /* form controls */
 
-.spec-cluster-example
-  input:not([type="checkbox"], [type="range"], [type="file"]),
-.spec-cluster-example select {
+.example-app input:not([type="checkbox"], [type="range"], [type="file"]),
+.example-app select {
   background: var(--ex-surface);
   border: 1px solid var(--ex-border);
   border-radius: 6px;
@@ -223,18 +222,18 @@
   padding: 0.3rem 0.5rem;
 }
 
-.spec-cluster-example input:focus-visible,
-.spec-cluster-example select:focus-visible {
+.example-app input:focus-visible,
+.example-app select:focus-visible {
   outline: 2px solid var(--ex-accent);
   outline-offset: 1px;
 }
 
-.spec-cluster-example input[type="checkbox"] {
+.example-app input[type="checkbox"] {
   accent-color: var(--ex-accent);
 }
 
 /* a named control: the name above, the control filling the row */
-.spec-cluster-example label.field {
+.example-app label.field {
   color: var(--ex-muted);
   display: flex;
   flex-direction: column;
@@ -242,14 +241,14 @@
   gap: 0.25rem;
 }
 
-.spec-cluster-example label.field > * {
+.example-app label.field > * {
   font-size: 14px;
   width: 100%;
 }
 
 /* dialogs (opened with showModal) */
 
-.spec-cluster-example dialog {
+.example-app dialog {
   background: var(--ex-surface);
   border: 1px solid var(--ex-border);
   border-radius: var(--ex-radius);
@@ -261,11 +260,11 @@
   width: 100%;
 }
 
-.spec-cluster-example dialog::backdrop {
+.example-app dialog::backdrop {
   background: rgba(9, 9, 11, 0.5);
 }
 
-.spec-cluster-example dialog header {
+.example-app dialog header {
   align-items: center;
   border-bottom: 1px solid var(--ex-border);
   display: flex;
@@ -274,44 +273,44 @@
   padding: 0.5rem 0.75rem;
 }
 
-.spec-cluster-example dialog h3 {
+.example-app dialog h3 {
   font-size: 1rem;
   margin: 0;
 }
 
 /* toolbars and a panel's heading row */
 
-.spec-cluster-example [role="toolbar"],
-.spec-cluster-example .panel > header {
+.example-app [role="toolbar"],
+.example-app .panel > header {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
 
-.spec-cluster-example .panel > header {
+.example-app .panel > header {
   font-weight: 600;
 }
 
 /* the dialog's content, under its header */
-.spec-cluster-example dialog > div {
+.example-app dialog > div {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
   padding: 0.75rem;
 }
 
-.spec-cluster-example dialog img {
+.example-app dialog img {
   align-self: center;
   max-height: 300px;
   max-width: 100%;
 }
 
-.spec-cluster-example dialog p {
+.example-app dialog p {
   margin: 0;
 }
 
-.spec-cluster-example pre {
+.example-app pre {
   background: var(--ex-control);
   border-radius: 6px;
   font-family: var(--ex-mono);
@@ -323,21 +322,21 @@
 
 /* tables */
 
-.spec-cluster-example .table-wrap {
+.example-app .table-wrap {
   max-height: 200px;
   overflow: auto;
   padding: 0;
 }
 
-.spec-cluster-example table {
+.example-app table {
   border-collapse: collapse;
   display: table;
   margin: 0;
   width: 100%;
 }
 
-.spec-cluster-example th,
-.spec-cluster-example td {
+.example-app th,
+.example-app td {
   border: none;
   border-bottom: 1px solid var(--ex-border);
   padding: 0.4rem 0.6rem;
@@ -345,7 +344,7 @@
   vertical-align: middle;
 }
 
-.spec-cluster-example thead th {
+.example-app thead th {
   background: var(--ex-surface);
   color: var(--ex-muted);
   font-size: 12px;
@@ -357,34 +356,34 @@
 }
 
 /* Infima stripes table rows; these tables mark hover and selection instead */
-.spec-cluster-example tbody tr {
+.example-app tbody tr {
   background: transparent;
 }
 
-.spec-cluster-example tbody tr:last-child td {
+.example-app tbody tr:last-child td {
   border-bottom: none;
 }
 
-.spec-cluster-example tbody tr:hover {
+.example-app tbody tr:hover {
   background: var(--ex-control);
 }
 
-.spec-cluster-example tr.selected {
+.example-app tr.selected {
   background: color-mix(in srgb, var(--ex-accent) 12%, transparent);
 }
 
-.spec-cluster-example td.mono {
+.example-app td.mono {
   font-size: 12px;
 }
 
-.spec-cluster-example td.center,
-.spec-cluster-example th.center {
+.example-app td.center,
+.example-app th.center {
   text-align: center;
 }
 
 /* a failed render, from the error boundary */
 
-.spec-cluster-example[role="alert"] {
+.example-app[role="alert"] {
   align-items: start;
   display: flex;
   flex-direction: column;
@@ -393,11 +392,11 @@
   padding: 1rem;
 }
 
-.spec-cluster-example[role="alert"] p {
+.example-app[role="alert"] p {
   margin: 0;
 }
 
-.spec-cluster-example[role="alert"] pre {
+.example-app[role="alert"] pre {
   align-self: stretch;
   color: var(--ex-danger);
 }
