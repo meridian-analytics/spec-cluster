@@ -1,5 +1,5 @@
 import { Selection } from "spec-cluster"
-import type { UserSpectrogram } from "../../types"
+import type { LabelOption, UserSpectrogram } from "../../types"
 import * as FileContext from "../contexts/File"
 
 /** every point in the cluster, with its editable label and comments */
@@ -20,7 +20,7 @@ export default function Table() {
             <tr>
               <th>ID</th>
               <th className="center">Reference</th>
-              <th>Label</th>
+              <th>{files.taxonomy.name}</th>
               <th>Comments</th>
             </tr>
           </thead>
@@ -72,7 +72,7 @@ function TableRow(props: { spectrogram: UserSpectrogram }) {
       </td>
       <td>
         <select
-          aria-label="Label"
+          aria-label={files.taxonomy.name}
           onChange={e =>
             files.updateFile(spec.id, prev => ({
               ...prev,
@@ -82,9 +82,20 @@ function TableRow(props: { spectrogram: UserSpectrogram }) {
           value={spec.label ?? ""}
         >
           <option value="">Unlabeled</option>
-          <option value="thing">Thing</option>
-          <option value="stuff">Stuff</option>
-          <option value="object">Object</option>
+          {groups(files.taxonomy.options).map(([group, options]) => {
+            const items = options.map(o => (
+              <option
+                children={o.name ?? o.value}
+                key={o.value}
+                value={o.value}
+              />
+            ))
+            return group == null ? (
+              items
+            ) : (
+              <optgroup children={items} key={group} label={group} />
+            )
+          })}
         </select>
       </td>
       <td>
@@ -103,4 +114,15 @@ function TableRow(props: { spectrogram: UserSpectrogram }) {
       </td>
     </tr>
   )
+}
+
+/** the options under their headings, in the order the headings first appear */
+function groups(options: LabelOption[]) {
+  const map = new Map<string | undefined, LabelOption[]>()
+  for (const option of options) {
+    const group = map.get(option.group) ?? []
+    group.push(option)
+    map.set(option.group, group)
+  }
+  return [...map]
 }

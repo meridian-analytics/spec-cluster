@@ -11,6 +11,27 @@ export type UserSpectrogram = {
   properties: UserProperties
 }
 
+/**
+ * the labels a point can be given: from the dataset's config.json, or
+ * else the labels its CSV already uses
+ */
+export type Taxonomy = {
+  /** what a label is called in this dataset, e.g. "Call" */
+  name: string
+  options: LabelOption[]
+}
+
+export type LabelOption = {
+  /** the label itself: what the CSV holds */
+  value: string
+  /** shown in the menu instead of the value */
+  name?: string
+  /** a heading in the menu, for this option and the others that share it */
+  group?: string
+  /** the colour of the points with this label */
+  color?: string
+}
+
 export type UserProperties = {
   lineNumber: number
   image: string

@@ -33,8 +33,9 @@ type ClusterProps = {
 }
 
 /**
- * the matched files as points: references are magenta pyramids. Selected
- * points are outlined, and the outlines of the ones in the viewers blink
+ * the matched files as points: references are pyramids. A point takes its
+ * label's colour, when the taxonomy gives one; otherwise references are
+ * magenta and the rest blue. Selected points are outlined, and the outlines of the ones in the viewers blink
  */
 export default function Cluster(props: ClusterProps) {
   const files = FileContext.useContext()
@@ -70,6 +71,9 @@ export default function Cluster(props: ClusterProps) {
               const reference = file.properties.reference
               const selected = selection.selection.has(file.id)
               const kind = reference ? "references" : "others"
+              const color = files.taxonomy.options.find(
+                o => o.value == file.label,
+              )?.color
               const shows = (show: Show) =>
                 show == "always" || (show == "selected" && selected)
               // the id, the label, or both; a point without a label has
@@ -88,7 +92,7 @@ export default function Cluster(props: ClusterProps) {
                 >
                   <Shape
                     blink={props.shown.includes(file.id)}
-                    color={reference ? "magenta" : "dodgerblue"}
+                    color={color ?? (reference ? "magenta" : "dodgerblue")}
                     selected={selected}
                     shape={reference ? ShapeType.pyramid : ShapeType.sphere}
                   />
@@ -100,6 +104,7 @@ export default function Cluster(props: ClusterProps) {
         </Scene>
         <aside>
           <ViewControls
+            labelName={files.taxonomy.name}
             setShowIds={setShowIds}
             setShowLabels={setShowLabels}
             showIds={showIds}
@@ -116,6 +121,8 @@ export default function Cluster(props: ClusterProps) {
  * scene's corner. Closed, it is a gear button in the same place
  */
 function ViewControls(props: {
+  /** what a label is called in this dataset */
+  labelName: string
   setShowIds: (show: ShowBoth) => void
   setShowLabels: (show: ShowBoth) => void
   showIds: ShowBoth
@@ -165,7 +172,7 @@ function ViewControls(props: {
         <Scale.Slider axis="z" />
       </fieldset>
       <ShowOptions
-        legend="Show labels"
+        legend={`Show ${props.labelName.toLowerCase()}`}
         onChange={props.setShowLabels}
         value={props.showLabels}
       />

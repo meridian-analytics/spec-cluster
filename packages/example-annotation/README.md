@@ -6,7 +6,25 @@
 
 ### How to prepare your data
 
-TODO: write this section
+The application opens a folder. For an example, a synthetic set of killer whale calls, run `bun packages/test-data-generators/srkw-calls.ts` from the repository root (requires `ffmpeg`): it writes the folder `data/srkw-calls`, which git ignores. The folder holds:
+
+- a CSV file, with one row per point. Its columns are `image` and `audio`, paths within the folder; `dim1`, `dim2` and `dim3`, the point's coordinates; `reference`, `true` for a reference point; `label`; and `comments`. `audio`, `label` and `comments` may be empty. An `id` column is optional: without it, rows are numbered from 1.
+- the images and audio files the CSV lists.
+- optionally, `config.json`, which names the labels:
+
+```json
+{
+  "label": {
+    "name": "Call",
+    "options": [
+      { "value": "S1", "name": "S1 · common in J pod", "group": "SRKW calls", "color": "#f59e0b" },
+      { "value": "noise" }
+    ]
+  }
+}
+```
+
+`name` is what a label is called in the application, "Label" by default. Each option's `value` is the label as the CSV holds it. `name` is shown in the menu in its place, `group` puts the option under a heading, and `color` colours the points with that label; all three are optional. Without a `config.json`, the menu offers the labels the CSV already uses.
 
 ### How to use this application
 

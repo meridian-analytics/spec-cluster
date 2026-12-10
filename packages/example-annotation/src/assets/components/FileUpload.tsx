@@ -16,11 +16,16 @@ export default function FileUpload() {
             csvFile,
             uploadedFiles,
           )
+          const taxonomy = await files.parseTaxonomy(
+            uploadedFiles.find(file => file.name == "config.json"),
+            [...matched, ...unmatched],
+          )
+          files.setTaxonomy(taxonomy)
           files.setMatchedFiles(matched)
           files.setUnmatchedFiles(unmatched)
         } catch (err) {
           console.error(err)
-          alert("Error: Could not parse CSV file.")
+          alert("Error: Could not parse the CSV file or config.json.")
         }
       } else {
         alert(
@@ -35,6 +40,7 @@ export default function FileUpload() {
       <h1>Open a dataset</h1>
       <p className="muted">
         Choose a folder that holds a CSV file and the images and audio it lists.
+        A config.json beside the CSV file can name the labels.
       </p>
       <input
         onChange={handleFileChange}

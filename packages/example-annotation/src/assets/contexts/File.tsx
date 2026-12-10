@@ -1,7 +1,7 @@
 import Papa from "papaparse"
 import * as React from "react"
 import * as Z from "zod"
-import type { UserSpectrogram } from "../../types"
+import type { Taxonomy, UserSpectrogram } from "../../types"
 
 type Csv = Z.infer<typeof Csv>
 
@@ -21,6 +21,21 @@ const CsvRow = Z.object({
 
 const Csv = Z.array(CsvRow)
 
+/** the dataset's optional config.json */
+const Config = Z.object({
+  label: Z.object({
+    name: Z.string().min(1).default("Label"),
+    options: Z.array(
+      Z.object({
+        value: Z.string().min(1),
+        name: Z.string().optional(),
+        group: Z.string().optional(),
+        color: Z.string().optional(),
+      }),
+    ).default([]),
+  }).optional(),
+})
+
 export type Context = {
   matchedFiles: UserSpectrogram[]
   unmatchedFiles: UserSpectrogram[]
@@ -28,12 +43,23 @@ export type Context = {
   setUnmatchedFiles: React.Dispatch<
     React.SetStateAction<Context["unmatchedFiles"]>
   >
+  /** the labels a point can be given */
+  taxonomy: Taxonomy
+  setTaxonomy: React.Dispatch<React.SetStateAction<Taxonomy>>
   /** edits one matched file, e.g. its label or comments */
   updateFile: (
     id: UserSpectrogram["id"],
     update: (file: UserSpectrogram) => UserSpectrogram,
   ) => void
   parseCSV: (file: File, allFiles: File[]) => Promise<ParseResult>
+  /**
+   * the taxonomy of a dataset: its config.json, when it has one, and any
+   * other label its rows already use
+   */
+  parseTaxonomy: (
+    config: File | undefined,
+    rows: UserSpectrogram[],
+  ) => Promise<Taxonomy>
 }
 
 export type ProviderProps = {
@@ -49,11 +75,18 @@ const defaultContext: Context = {
   setUnmatchedFiles: () => {
     throw Error("setUnmatchedFiles called outside of context provider")
   },
+  taxonomy: { name: "Label", options: [] },
+  setTaxonomy: () => {
+    throw Error("setTaxonomy called outside of context provider")
+  },
   updateFile: () => {
     throw Error("updateFile called outside of context provider")
   },
   parseCSV: () => {
     throw Error("parseCSV called outside of context provider")
+  },
+  parseTaxonomy: () => {
+    throw Error("parseTaxonomy called outside of context provider")
   },
 }
 
@@ -66,6 +99,7 @@ export const Provider = ({ children }: ProviderProps) => {
   const [unmatchedFiles, setUnmatchedFiles] = React.useState(
     defaultContext.unmatchedFiles,
   )
+  const [taxonomy, setTaxonomy] = React.useState(defaultContext.taxonomy)
   const updateFile: Context["updateFile"] = (id, update) => {
     setMatchedFiles(files => files.map(f => (f.id == id ? update(f) : f)))
   }
@@ -76,8 +110,11 @@ export const Provider = ({ children }: ProviderProps) => {
         unmatchedFiles,
         setMatchedFiles,
         setUnmatchedFiles,
+        taxonomy,
+        setTaxonomy,
         updateFile,
         parseCSV,
+        parseTaxonomy,
       }}
     >
       {children}
@@ -140,6 +177,23 @@ function matchFiles(csvData: Csv, allFiles: File[]): ParseResult {
   }
 
   return [matched, unmatched]
+}
+
+async function parseTaxonomy(
+  config: File | undefined,
+  rows: UserSpectrogram[],
+): Promise<Taxonomy> {
+  const label = config
+    ? Config.parse(JSON.parse(await config.text())).label
+    : undefined
+  const options = [...(label?.options ?? [])]
+  // a label the config does not list stays in the menu, so opening a
+  // dataset never loses one
+  for (const row of rows) {
+    if (row.label && !options.some(o => o.value == row.label))
+      options.push({ value: row.label })
+  }
+  return { name: label?.name ?? "Label", options }
 }
 
 function parseCSV(file: File, allFiles: File[]): Promise<ParseResult> {
