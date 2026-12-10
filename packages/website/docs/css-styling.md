@@ -26,6 +26,8 @@ To restyle spec-cluster, override the tokens on `:root` or on any ancestor eleme
 | `--spec-cluster-label-background` | Background of a selected point's label |
 | `--spec-cluster-label-color` | Text of a selected point's label |
 | `--spec-cluster-label-font` | Label text (CSS `font` shorthand) |
+| `--spec-cluster-selection-fill` | Fill of the box dragged by Select |
+| `--spec-cluster-selection-stroke` | Outline of the box dragged by Select |
 | `--spec-cluster-interface-accent` | Interface's slider thumbs and tracks |
 | `--spec-cluster-interface-gap` | Gap between Interface's rows and columns |
 
@@ -38,9 +40,10 @@ To restyle spec-cluster, override the tokens on `:root` or on any ancestor eleme
 A `className` prop on `Scene` or `Interface` is added to its root's class.
 
 ```css
-.scene        /* Scene root <div>, around the <canvas> */
-.scene-label  /* the label of a selected point */
-.interface    /* Interface root <fieldset> */
+.scene            /* Scene root <div>, around the <canvas> */
+.scene-label      /* a Label: HTML over the scene, at a point */
+.scene-selection  /* the box dragged by Select */
+.interface        /* Interface root <fieldset> */
 ```
 
 `Interface` has no position or background of its own, and `Scene` fills its container. Layout is the application's choice.

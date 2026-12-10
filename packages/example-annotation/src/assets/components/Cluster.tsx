@@ -16,7 +16,7 @@ export default function Cluster() {
   const files = FileContext.useContext()
   const selection = Selection.useContext()
   return (
-    <Scene onPointerMissed={selection.clearSelection}>
+    <Scene>
       <Lights />
       <Controls
         maxAzimuthAngle={Math.PI / 4}
@@ -26,8 +26,8 @@ export default function Cluster() {
         minDistance={5}
         minPolarAngle={Math.PI / 6}
       />
-      {/* a click, or a box dragged with Shift, toggles the points it picks */}
-      <Select onSelect={selection.updateSelection}>
+      {/* click to select; Shift adds, Alt removes, Cmd or Ctrl toggles */}
+      <Select onSelect={selection.select}>
         {files.matchedFiles.map(file => {
           const reference = file.properties.reference
           const selected = selection.selection.has(file.id)

@@ -16,6 +16,10 @@
   --spec-cluster-label-font:
     12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
+  /* the box dragged by Select */
+  --spec-cluster-selection-fill: rgba(13, 148, 136, 0.12);
+  --spec-cluster-selection-stroke: #0d9488;
+
   /* interface (the axis scale sliders) */
   --spec-cluster-interface-accent: #0d9488;
   --spec-cluster-interface-gap: 0.5rem;
@@ -24,6 +28,8 @@
 :root[data-theme="dark"] {
   --spec-cluster-label-background: rgba(9, 9, 11, 0.75);
   --spec-cluster-label-color: #fafafa;
+  --spec-cluster-selection-fill: rgba(45, 212, 191, 0.15);
+  --spec-cluster-selection-stroke: #2dd4bf;
   --spec-cluster-interface-accent: #2dd4bf;
 }
 
@@ -31,6 +37,8 @@
   :root:not([data-theme="light"]) {
     --spec-cluster-label-background: rgba(9, 9, 11, 0.75);
     --spec-cluster-label-color: #fafafa;
+    --spec-cluster-selection-fill: rgba(45, 212, 191, 0.15);
+    --spec-cluster-selection-stroke: #2dd4bf;
     --spec-cluster-interface-accent: #2dd4bf;
   }
 }
@@ -53,6 +61,14 @@
   padding: 0.1rem 0.35rem;
   pointer-events: none;
   white-space: nowrap;
+}
+
+/* the selection box, positioned over the canvas while it is dragged */
+.scene-selection {
+  background: var(--spec-cluster-selection-fill);
+  border: 1px solid var(--spec-cluster-selection-stroke);
+  pointer-events: none;
+  position: absolute;
 }
 
 /*

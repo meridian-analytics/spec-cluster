@@ -54,7 +54,7 @@ function Demo() {
   const selection = Selection.useContext()
   return (
     <div className="spec-cluster-example">
-      <Scene onPointerMissed={selection.clearSelection}>
+      <Scene>
         <Lights />
         <Controls
           maxAzimuthAngle={Math.PI / 4}
@@ -64,7 +64,7 @@ function Demo() {
           minDistance={5}
           minPolarAngle={Math.PI / 6}
         />
-        <Select onSelect={selection.updateSelection}>
+        <Select onSelect={selection.select}>
           {Array.from(data.rows.values(), row => {
             const selected = selection.selection.has(row.id)
             return (
