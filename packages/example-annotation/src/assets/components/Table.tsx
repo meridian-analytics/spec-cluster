@@ -1,11 +1,28 @@
+import * as React from "react"
 import { Selection } from "spec-cluster"
 import type { LabelOption, UserSpectrogram } from "../../types"
 import * as FileContext from "../contexts/File"
 
-/** every point in the cluster, with its editable label and comments */
+/** which points the table lists */
+type Filter = "all" | "selected"
+
+const FILTERS: [Filter, string][] = [
+  ["all", "All"],
+  ["selected", "Selected"],
+]
+
+/**
+ * the points in the cluster, with their editable label and comments: every
+ * point, or only the selected
+ */
 export default function Table() {
   const files = FileContext.useContext()
   const selection = Selection.useContext()
+  const [filter, setFilter] = React.useState<Filter>("selected")
+  const rows =
+    filter == "all"
+      ? files.matchedFiles
+      : files.matchedFiles.filter(f => selection.selection.has(f.id))
   return (
     <section className="panel panel-points">
       <header>
@@ -13,24 +30,41 @@ export default function Table() {
         <span className="mono">
           {selection.selection.size} / {files.matchedFiles.length} selected
         </span>
+        <span className="spacer" />
+        <fieldset aria-label="Filter">
+          {FILTERS.map(([value, name]) => (
+            <button
+              aria-pressed={filter == value}
+              children={name}
+              key={value}
+              onClick={_ => setFilter(value)}
+              type="button"
+            />
+          ))}
+        </fieldset>
       </header>
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th className="center">Reference</th>
-              <th>{files.taxonomy.name}</th>
-              <th>Comments</th>
-            </tr>
-          </thead>
-          <tbody>
-            {files.matchedFiles.map(spec => (
-              <TableRow key={spec.id} spectrogram={spec} />
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {rows.length == 0 ? (
+        // holds the table's place, so the panel keeps its height
+        <p className="placeholder muted">No points selected</p>
+      ) : (
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th className="center">Reference</th>
+                <th>{files.taxonomy.name}</th>
+                <th>Comments</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map(spec => (
+                <TableRow key={spec.id} spectrogram={spec} />
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </section>
   )
 }
