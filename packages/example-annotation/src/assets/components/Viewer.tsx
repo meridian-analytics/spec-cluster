@@ -4,12 +4,22 @@ import * as React from "react"
 import * as ReactErrorBoundary from "react-error-boundary"
 import type { UserSpectrogram } from "../../types"
 
+/** a viewer panel's settings, from the gear in its heading */
+export type ViewerSettings = {
+  /** at the end of the file, start again */
+  repeat: boolean
+  /** the position and duration over the spectrogram's top right corner */
+  timecode: boolean
+}
+
 type ViewerProps = {
+  settings: ViewerSettings
   spectrogram: UserSpectrogram
 }
 
 /**
- * one spectrogram with its audio: the image, a scrubber and a transport.
+ * one spectrogram with its audio: the image, then a transport bar docked
+ * to the bottom of the panel.
  * Specviz keeps the page's viewers to one sound at a time: a viewer that
  * starts playing pauses the others, which keep their position
  */
@@ -22,8 +32,11 @@ export default function Viewer(props: ViewerProps) {
     >
       <React.Suspense fallback={<Skeleton />}>
         <AudioProvider {...props}>
-          <Visualizer image={props.spectrogram.image} />
-          <Specviz.Audio.Scrubber />
+          <Repeat on={props.settings.repeat} />
+          <Visualizer
+            image={props.spectrogram.image}
+            timecode={props.settings.timecode}
+          />
           <AudioControls />
         </AudioProvider>
       </React.Suspense>
@@ -43,13 +56,14 @@ function Skeleton() {
       className="skeleton"
       role="status"
     >
-      <Specviz.Grid fill>
-        <div className="specviz-axis-y" />
-        <div className="specviz-visualization" />
-        <div className="specviz-axis-x" />
-      </Specviz.Grid>
-      <div className="specviz-scrubber" />
-      <div role="toolbar" aria-label="Audio controls">
+      <div className="visualizer">
+        <Specviz.Grid fill>
+          <div className="specviz-axis-y" />
+          <div className="specviz-visualization" />
+          <div className="specviz-axis-x" />
+        </Specviz.Grid>
+      </div>
+      <footer className="transport" role="toolbar" aria-label="Audio controls">
         <fieldset aria-label="Playback">
           <button disabled type="button">
             <Lucide.Rewind size="1.25em" aria-hidden />
@@ -58,12 +72,8 @@ function Skeleton() {
             <Lucide.Play size="1.25em" aria-hidden />
           </button>
         </fieldset>
-        <button disabled type="button">
-          <Lucide.Repeat size="1.25em" aria-hidden />
-        </button>
-        <div className="spacer" />
-        <div className="mono muted">Loading…</div>
-      </div>
+        <div className="specviz-scrubber" />
+      </footer>
     </div>
   )
 }
@@ -78,7 +88,10 @@ function AudioProvider(props: ViewerProps & { children: React.ReactNode }) {
   // decoded once and cached; suspends until then
   const buffer = React.use(Specviz.Audio.load(props.spectrogram.audio))
   return (
-    <Specviz.Audio.Provider buffer={buffer}>
+    <Specviz.Audio.Provider
+      buffer={buffer}
+      initAutoRepeat={props.settings.repeat}
+    >
       <Specviz.Axis.Provider
         children={props.children}
         value={{
@@ -90,11 +103,23 @@ function AudioProvider(props: ViewerProps & { children: React.ReactNode }) {
   )
 }
 
+/** keeps the audio's repeat in step with the panel's setting */
+function Repeat(props: { on: boolean }) {
+  const audio = Specviz.Audio.useContext()
+  const setAutoRepeat = React.useEffectEvent(audio.setAutoRepeat)
+  React.useEffect(() => setAutoRepeat(props.on), [props.on])
+  return null
+}
+
+/**
+ * the transport bar: rewind, play or pause, and a scrubber to seek with,
+ * docked to the bottom of the panel like a status bar
+ */
 function AudioControls() {
   const audio = Specviz.Audio.useContext()
   const playing = audio.state.status == "playing"
   return (
-    <div role="toolbar" aria-label="Audio controls">
+    <footer className="transport" role="toolbar" aria-label="Audio controls">
       <fieldset aria-label="Playback">
         <button
           aria-label="Rewind"
@@ -120,39 +145,51 @@ function AudioControls() {
           type="button"
         />
       </fieldset>
-      {/* a listening setting: at the end of the file, start again */}
-      <button
-        aria-label="Repeat"
-        aria-pressed={audio.autoRepeat}
-        children={<Lucide.Repeat size="1.25em" aria-hidden />}
-        onClick={_ => audio.setAutoRepeat(!audio.autoRepeat)}
-        title="Repeat"
-        type="button"
-      />
-      <div className="spacer" />
-      <div className="mono">
-        <Specviz.Audio.Seek /> / {audio.duration.toFixed(2)}s
-      </div>
+      <Specviz.Audio.Scrubber />
+    </footer>
+  )
+}
+
+/**
+ * the position and duration, floated over the spectrogram; after a repeat
+ * icon when the file starts again at its end
+ */
+function Timecode() {
+  const audio = Specviz.Audio.useContext()
+  return (
+    <div className="mono timecode">
+      {audio.autoRepeat && (
+        <Lucide.Repeat aria-label="Repeat" role="img" size="1em" />
+      )}
+      <Specviz.Audio.Seek /> / {audio.duration.toFixed(2)}s
     </div>
   )
 }
 
-function Visualizer(props: { image: UserSpectrogram["image"] }) {
+function Visualizer(props: {
+  image: UserSpectrogram["image"]
+  timecode: boolean
+}) {
   const src = useImageSrc(props.image)
   return (
-    // fill: the grid takes the height the panel has left
-    <Specviz.Grid fill>
-      <Specviz.Plane.Provider xaxis="seconds" yaxis="hertz">
-        <Specviz.Axis.Vertical />
-        {src == null ? (
-          // holds the viewer's place until the object URL exists
-          <div className="specviz-visualization" />
-        ) : (
-          <Specviz.Visualization src={src} />
-        )}
-        <Specviz.Axis.Horizontal />
-      </Specviz.Plane.Provider>
-    </Specviz.Grid>
+    // the timecode is placed over the grid from outside it: a child of the
+    // grid would take a row of its own
+    <div className="visualizer">
+      {/* fill: the grid takes the height the panel has left */}
+      <Specviz.Grid fill>
+        <Specviz.Plane.Provider xaxis="seconds" yaxis="hertz">
+          <Specviz.Axis.Vertical />
+          {src == null ? (
+            // holds the viewer's place until the object URL exists
+            <div className="specviz-visualization" />
+          ) : (
+            <Specviz.Visualization src={src} />
+          )}
+          <Specviz.Axis.Horizontal />
+        </Specviz.Plane.Provider>
+      </Specviz.Grid>
+      {props.timecode && <Timecode />}
+    </div>
   )
 }
 

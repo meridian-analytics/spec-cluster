@@ -1,7 +1,8 @@
 import * as Specviz from "@meridian-analytics/specviz"
+import * as Lucide from "lucide-react"
 import * as React from "react"
 import type { UserSpectrogram } from "../../types"
-import Viewer from "./Viewer"
+import Viewer, { type ViewerSettings } from "./Viewer"
 
 type ViewerPanelProps = {
   className: string // the panel's place in the layout
@@ -28,6 +29,10 @@ export default function ViewerPanel(props: ViewerPanelProps) {
   React.useEffect(() => {
     for (const s of spectrograms)
       if (s.audio instanceof File) Specviz.Audio.load(s.audio).catch(() => {})
+  })
+  const [settings, setSettings] = React.useState<ViewerSettings>({
+    repeat: false,
+    timecode: true,
   })
   const [chosen, setChosen] = React.useState<null | string>(null)
   // a point that just joined the selection is shown at once
@@ -58,13 +63,97 @@ export default function ViewerPanel(props: ViewerPanelProps) {
             />
           ))}
         </fieldset>
+        <span className="spacer" />
+        <SettingsMenu onChange={setSettings} settings={settings} />
       </header>
       {active == null ? (
         <p className="muted">{props.empty}</p>
       ) : (
         // keyed: each point has its own audio, position and loading state
-        <Viewer key={active.id} spectrogram={active} />
+        <Viewer key={active.id} settings={settings} spectrogram={active} />
       )}
     </section>
+  )
+}
+
+/**
+ * the gear in a viewer panel's heading, and the popover it opens: how its
+ * viewer plays and what it shows. Anchored under the gear, by its right edge
+ */
+function SettingsMenu(props: {
+  onChange: (settings: ViewerSettings) => void
+  settings: ViewerSettings
+}) {
+  const id = React.useId()
+  // an anchor name per menu: a dashed ident, without useId's colons
+  const anchor = `--viewer-settings-${id.replace(/[^\w-]/g, "")}`
+  const set = (change: Partial<ViewerSettings>) =>
+    props.onChange({ ...props.settings, ...change })
+  return (
+    <>
+      <button
+        aria-label="Settings"
+        children={<Lucide.Settings size="1.25em" aria-hidden />}
+        popoverTarget={id}
+        style={{ anchorName: anchor }}
+        title="Settings"
+        type="button"
+      />
+      <div
+        className="panel viewer-settings"
+        id={id}
+        popover="auto"
+        style={{ positionAnchor: anchor }}
+      >
+        <header>
+          <strong>Settings</strong>
+          <span className="spacer" />
+          <button
+            aria-label="Hide settings"
+            children={<Lucide.X size="1.25em" aria-hidden />}
+            popoverTarget={id}
+            popoverTargetAction="hide"
+            title="Hide settings"
+            type="button"
+          />
+        </header>
+        <fieldset className="group options">
+          <legend>Playback</legend>
+          <Switch
+            name="Repeat"
+            onChange={repeat => set({ repeat })}
+            value={props.settings.repeat}
+          />
+        </fieldset>
+        <fieldset className="group options">
+          <legend>View</legend>
+          <Switch
+            name="Timecode"
+            onChange={timecode => set({ timecode })}
+            value={props.settings.timecode}
+          />
+        </fieldset>
+      </div>
+    </>
+  )
+}
+
+/** a setting that is on or off: its name, then a switch */
+function Switch(props: {
+  name: string
+  onChange: (value: boolean) => void
+  value: boolean
+}) {
+  return (
+    <label>
+      {props.name}
+      <input
+        checked={props.value}
+        onChange={e => props.onChange(e.currentTarget.checked)}
+        aria-checked={props.value}
+        role="switch"
+        type="checkbox"
+      />
+    </label>
   )
 }

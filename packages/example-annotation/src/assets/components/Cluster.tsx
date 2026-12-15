@@ -109,16 +109,36 @@ export default function Cluster(props: ClusterProps) {
     others: "selected",
   })
   const [showIds, setShowIds] = React.useState<Both<Show>>({
-    references: "always",
+    references: "never",
     others: "selected",
   })
   return (
     <section className="panel panel-cluster">
       <header>
         <strong>Cluster</strong>
-        <span className="muted">
-          click a point to select it; Shift adds, Alt removes, drag with either
-          for a box
+        <span className="spacer" />
+        <span
+          className="muted hint"
+          title="Click a point to select it; Shift adds, Alt removes, drag with either for a box"
+        >
+          Selection <span className="action">Add</span>
+          <Key icon={Lucide.ArrowBigUp} name="Shift" />
+          <Key icon={Lucide.MouseLeft} name="Left mouse button" />
+          {" / "}
+          <span className="action">Remove</span>
+          <Key icon={Lucide.Option} name="Alt" />
+          <Key icon={Lucide.MouseLeft} name="Left mouse button" />
+        </span>
+        <span className="spacer" />
+        <span className="muted hint">
+          Camera <span className="action">Orbit</span>{" "}
+          <Key icon={Lucide.MouseLeft} name="Left mouse button" />
+          {" / "}
+          <span className="action">Zoom</span>{" "}
+          <Key icon={Lucide.Mouse} name="Middle mouse button" />
+          {" / "}
+          <span className="action">Pan</span>{" "}
+          <Key icon={Lucide.MouseRight} name="Right mouse button" />
         </span>
       </header>
       <div className="scene-wrap">
@@ -208,6 +228,15 @@ type SettingsProps = {
   setShowLabels: (show: Both<Show>) => void
   showIds: Both<Show>
   showLabels: Both<Show>
+}
+
+/** a key or mouse button in a hint, as its icon in a key cap */
+function Key(props: { icon: Lucide.LucideIcon; name: string }) {
+  return (
+    <kbd aria-label={props.name} title={props.name}>
+      <props.icon size="1.25em" aria-hidden />
+    </kbd>
+  )
 }
 
 /**
