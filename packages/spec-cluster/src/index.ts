@@ -1,9 +1,8 @@
 export * as Camera from "./camera"
+export { Label, type LabelProps } from "./label"
 export {
   Image,
   type ImageProps,
-  Label,
-  type LabelProps,
   Point,
   type PointProps,
   Shape,

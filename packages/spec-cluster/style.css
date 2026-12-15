@@ -49,8 +49,9 @@
 }
 
 /*
- * scene: fills its box. Labels are HTML elements stacked over the canvas
- * with large z-indexes; isolation keeps them under the rest of the page
+ * scene: fills its box. Labels are HTML elements in a layer over the
+ * canvas, the nearer stacked over the farther with large z-indexes;
+ * isolation keeps them under the rest of the page
  */
 
 .spec-cluster-scene {
@@ -58,13 +59,25 @@
   isolation: isolate;
 }
 
+/* the labels' layer: the canvas's box. Each label is moved to its point,
+   its top left corner on it, every frame */
+.spec-cluster-scene-labels {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+}
+
 .spec-cluster-scene-label {
   background: var(--spec-cluster-label-background);
   border-radius: 4px;
   color: var(--spec-cluster-label-color);
   font: var(--spec-cluster-label-font);
+  left: 0;
   padding: 0.1rem 0.35rem;
   pointer-events: none;
+  position: absolute;
+  top: 0;
   white-space: nowrap;
 }
 

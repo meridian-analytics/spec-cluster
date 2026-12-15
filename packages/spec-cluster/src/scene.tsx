@@ -3,6 +3,7 @@ import * as Fiber from "@react-three/fiber"
 import * as React from "react"
 import * as Three from "three"
 import * as Camera from "./camera"
+import * as Label from "./label"
 import { SelectionMode } from "./selection"
 
 export type SceneProps = {
@@ -19,20 +20,27 @@ export type SceneProps = {
  * Controls, Select and Point, or your own react-three-fiber elements
  */
 export function Scene(props: SceneProps) {
+  // the labels: registered from inside the canvas, drawn in a layer over it
+  const [labels] = React.useState(Label.createStore)
+  const [parent, setParent] = React.useState<null | HTMLElement>(null)
   return (
-    <Fiber.Canvas
-      camera={props.camera ?? { position: [0, 0, 100] }}
-      className={
-        props.className
-          ? `spec-cluster-scene ${props.className}`
-          : "spec-cluster-scene"
-      }
-      onPointerMissed={props.onPointerMissed}
-      style={props.style}
-    >
-      {/* an Image suspends while its texture loads */}
-      <React.Suspense fallback={null}>{props.children}</React.Suspense>
-    </Fiber.Canvas>
+    <Label.Context value={labels}>
+      <Fiber.Canvas
+        camera={props.camera ?? { position: [0, 0, 100] }}
+        className={
+          props.className
+            ? `spec-cluster-scene ${props.className}`
+            : "spec-cluster-scene"
+        }
+        onCreated={state => setParent(state.gl.domElement.parentElement)}
+        onPointerMissed={props.onPointerMissed}
+        style={props.style}
+      >
+        {/* an Image suspends while its texture loads */}
+        <React.Suspense fallback={null}>{props.children}</React.Suspense>
+      </Fiber.Canvas>
+      {parent && <Label.Layer parent={parent} store={labels} />}
+    </Label.Context>
   )
 }
 

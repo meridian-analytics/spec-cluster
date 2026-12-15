@@ -1,4 +1,4 @@
-import { Html, useTexture } from "@react-three/drei"
+import { useTexture } from "@react-three/drei"
 import * as Fiber from "@react-three/fiber"
 import * as React from "react"
 import { BackSide, type Mesh } from "three"
@@ -163,25 +163,5 @@ export function Image(props: ImageProps) {
       <planeGeometry args={[props.width ?? 3, props.height ?? 3]} />
       <meshStandardMaterial map={texture} />
     </mesh>
-  )
-}
-
-export type LabelProps = {
-  children?: React.ReactNode
-  className?: string // added to "spec-cluster-scene-label"
-}
-
-/** HTML over the scene, at the point */
-export function Label(props: LabelProps) {
-  return (
-    <Html
-      className={
-        props.className
-          ? `spec-cluster-scene-label ${props.className}`
-          : "spec-cluster-scene-label"
-      }
-    >
-      {props.children}
-    </Html>
   )
 }
