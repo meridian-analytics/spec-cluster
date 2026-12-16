@@ -1,0 +1,156 @@
+---
+sidebar_position: 3
+---
+
+# Development
+
+The SpecCluster monorepo contains the library, the documentation website, and the example applications.
+
+```none
+.
+├── .env.example
+├── biome.json
+├── bun.lock
+├── data
+│   └── README.md
+├── package.json
+├── packages
+│   ├── example-annotation
+│   ├── example-shape-visualization
+│   ├── example-spec-visualization
+│   ├── spec-cluster
+│   ├── test-data-generators
+│   ├── utils
+│   └── website
+│       └── static
+├── README.md
+└── tsconfig.json
+```
+
+|Path|Description|
+|---|---|
+|`.env.example`|settings for your checkout, copied to `.env`: see [A Local Specviz](#a-local-specviz)|
+|`biome.json`|shared [Biome](https://biomejs.dev) configuration|
+|`bun.lock`|[Bun](https://bun.sh) dependency lock file|
+|`data`|datasets for the examples, ignored by git: see [Example Data](#example-data)|
+|`package.json`|monorepo entry and scripts|
+|`packages/example-*`|individual example applications|
+|`packages/spec-cluster`|the SpecCluster library|
+|`packages/test-data-generators`|scripts that write synthetic datasets into `data`|
+|`packages/utils`|small helpers shared by the examples|
+|`packages/website`|SpecCluster documentation website ⭐️ YOU ARE HERE|
+|`packages/website/static`|stylesheets, screenshots, and other static assets|
+|`tsconfig.json`|shared [TypeScript](https://www.typescriptlang.org) configuration|
+
+### Example Data
+
+Datasets are not committed. The examples and the website take them from `./data`, at the repository root, which git ignores except for its `README.md`. That file lists each dataset, what uses it, and how to get it.
+
+|Path|Used by|
+|---|---|
+|`data/small.json`|Spec Visualization, Shape Visualization, website|
+|`data/spectrogram_plots/`|Spec Visualization, website|
+|`data/srkw-calls/`|Annotation, website|
+
+They are all synthetic. Generate them from the repository root, all at once or one at a time; the spectrograms are drawn for the points of `small.json`, so generate it first. The spectrograms and `srkw-calls` require `ffmpeg`.
+
+```sh
+$ bun run generate:all
+$ bun run generate:small
+$ bun run generate:spectrograms
+$ bun run generate:annotation
+```
+
+The scripts are in `packages/test-data-generators`. Their output is deterministic: the same scripts write the same files.
+
+### Runtime and Dependencies
+
+After installing the [Bun](https://bun.sh) JavaScript runtime and package manager, install the development dependencies.
+
+```sh
+$ bun install
+```
+
+The examples and the website import the library's build, so build it once, and again after changing it.
+
+```sh
+$ bun --filter spec-cluster build
+```
+
+### Examples
+
+To run an example, change to its directory and run the `dev` script.
+
+```sh
+$ cd packages/example-spec-visualization
+$ bun run dev
+```
+
+|Example|URL|
+|---|---|
+|`example-shape-visualization`|[http://localhost:5173](http://localhost:5173)|
+|`example-spec-visualization`|[http://localhost:5174](http://localhost:5174)|
+|`example-annotation`|[http://localhost:5175](http://localhost:5175)|
+
+The Annotation example asks for a folder to open. To open `data/srkw-calls` without one, as the website does, add `?dataset=srkw-calls` to its URL. It uses [Specviz](https://meridian-analytics.github.io/specviz/) 2.0, from npm.
+
+### A Local Specviz
+
+The Annotation example and the website depend on the published `@meridian-analytics/specviz`. To try a change to Specviz before it is published, build your checkout and point `SPECVIZ` at it in a `.env` file at the repository root. Copy the example, which leaves it unset:
+
+```none
+cp .env.example .env
+```
+
+Then uncomment `SPECVIZ` and set it to your checkout, relative to the repository root:
+
+```none
+SPECVIZ=../specviz-react/packages/specviz
+```
+
+`.env` is not committed. A `SPECVIZ` set on the command line wins over it. The Vite and Docusaurus dev servers then resolve `@meridian-analytics/specviz` to the checkout's `dist`, and still use one copy of React. Builds ignore `SPECVIZ` and always use the published package, so a build can't include your checkout by accident. Run Specviz's build in watch mode to pick up changes as you go. Types still come from the installed package.
+
+### Website
+
+The website is built with [Docusaurus](https://docusaurus.io). Its live examples are the example packages, imported as workspace dependencies. Run the development server from `packages/website`:
+
+```sh
+$ cd packages/website
+$ bun run dev
+```
+
+The build takes the examples' data from `./data`. What the examples import, such as `small.json`, is bundled by webpack. What they request by URL, such as the spectrogram images and the Annotation example's dataset, is listed in `EXAMPLE_DATA` in `docusaurus.config.ts` and copied into the site. Both the development server and the build stop with a list of the missing files when `./data` does not hold what the examples need. A new live example that needs another dataset adds it to that list.
+
+```sh
+$ bun run build
+$ bun run preview
+```
+
+`bun run deploy` builds the site and pushes it to the `gh-pages` branch, so run it where `./data` is complete. If GitHub rejects the push over HTTPS, use SSH: `USE_SSH=true bun run deploy`.
+
+### Linter and Formatter
+
+Run the linter and formatter.
+
+```sh
+$ bun run check
+```
+
+### TypeScript Compiler
+
+Run the compiler for all packages.
+
+```sh
+$ bun run tsc
+```
+
+### Build
+
+To build the `spec-cluster` package, run the `build` script.
+
+```sh
+$ cd packages/spec-cluster
+$ bun run build
+```
+
+It writes the bundle and its type declarations to `packages/spec-cluster/dist`.

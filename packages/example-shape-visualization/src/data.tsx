@@ -1,7 +1,7 @@
 import * as React from "react"
 import type { ShapeType } from "spec-cluster"
 import * as Z from "zod"
-import data from "../../data/small.json"
+import data from "../../../data/small.json"
 
 /** a point of the cluster, and how this example draws it */
 export type Row = {

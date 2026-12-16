@@ -5,33 +5,15 @@ export default function FileUpload() {
   const files = FileContext.useContext()
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    if (e.target.files) {
-      const uploadedFiles = Array.from(e.target.files)
-      const csvFile = uploadedFiles.find(file =>
-        file.name.toLowerCase().endsWith(".csv"),
+    if (e.target.files == null) return
+    try {
+      const folder = FileContext.fromFiles(Array.from(e.target.files))
+      files.setDataset(await FileContext.open(folder))
+    } catch (err) {
+      console.error(err)
+      alert(
+        `Error: Could not open the folder: ${err instanceof Error ? err.message : String(err)}`,
       )
-      if (csvFile) {
-        try {
-          const [matched, unmatched] = await files.parseCSV(
-            csvFile,
-            uploadedFiles,
-          )
-          const taxonomy = await files.parseTaxonomy(
-            uploadedFiles.find(file => file.name == "config.json"),
-            [...matched, ...unmatched],
-          )
-          files.setTaxonomy(taxonomy)
-          files.setMatchedFiles(matched)
-          files.setUnmatchedFiles(unmatched)
-        } catch (err) {
-          console.error(err)
-          alert("Error: Could not parse the CSV file or config.json.")
-        }
-      } else {
-        alert(
-          "Error: Could not find .csv data file. Please include a CSV file in the folder",
-        )
-      }
     }
   }
 

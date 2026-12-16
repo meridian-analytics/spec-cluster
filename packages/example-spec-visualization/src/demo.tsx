@@ -2,7 +2,7 @@ import * as React from "react"
 import type * as Reb from "react-error-boundary"
 import { Controls, Image, Lights, Point, Scale, Scene } from "spec-cluster"
 import * as Z from "zod"
-import data from "../../data/small.json"
+import data from "../../../data/small.json"
 import FocusModal from "./FocusModal"
 
 /** a point of the cluster; its image is `${id}.png` under the base URL */

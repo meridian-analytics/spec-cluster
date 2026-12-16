@@ -1,17 +1,18 @@
 ---
 sidebar_position: 2
-title: CSS Styling
 ---
 
-spec-cluster components are styled with CSS. The default stylesheet ships with the package. It defines its colors and fonts as `--spec-cluster-*` custom properties, then applies those tokens to the component class names. Import it once, before your own styles:
+# CSS Styling
+
+SpecCluster components are styled with CSS. The default stylesheet ships with the package. It defines its colors and fonts as `--spec-cluster-*` custom properties, then applies those tokens to the component class names. Import it once, before your own styles:
 
 ```tsx
 import "spec-cluster/style.css"
 ```
 
-## Theme tokens
+### Theme tokens
 
-To restyle spec-cluster, override the tokens on `:root` or on any ancestor element.
+To restyle SpecCluster, override the tokens on `:root` or on any ancestor element.
 
 ```css
 :root {
@@ -32,25 +33,26 @@ To restyle spec-cluster, override the tokens on `:root` or on any ancestor eleme
 | `--spec-cluster-slider-gap` | Gap between Scale.Slider's name, input and value |
 | `--spec-cluster-slider-label-width` | Width of Scale.Slider's name column |
 
-## Dark mode
+### Dark mode
 
 `style.css` ships dark values for the label, selection and slider accent tokens. They apply when `<html data-theme="dark">` is set (as Docusaurus does), or when the system prefers dark and no `data-theme="light"` is set.
 
-## Names
+### Names
 
-spec-cluster shares the page with your application, so it keeps to its own names:
+SpecCluster shares the page with your application, so it keeps to its own names:
 
-- Every class spec-cluster writes starts with `spec-cluster-`, and every custom property with `--spec-cluster-`.
+- Every class SpecCluster writes starts with `spec-cluster-`, and every custom property with `--spec-cluster-`.
 - Your application defines no class or property of its own under those prefixes. You may *use* them: select one in your CSS, or set a token.
-- In `style.css`, every selector starts at a `.spec-cluster-*` class. The only exception is `:root`, which holds the tokens. No rule can match an element outside a spec-cluster component, whatever your application calls its own elements.
+- In `style.css`, every selector starts at a `.spec-cluster-*` class. The only exception is `:root`, which holds the tokens. No rule can match an element outside a SpecCluster component, whatever your application calls its own elements.
 - Inherited properties, such as `color` and `font`, are set only on the elements that draw.
 
-## Class names
+### Class names
 
-A `className` prop on `Scene`, `Label`, `Scale.Slider` or `Camera.Zoom` is added to its root's class.
+A `className` prop on [`Scene`](../api/scene.mdx), [`Label`](../api/label.mdx), [`Scale.Slider`](../api/scale.mdx) or [`Camera.Zoom`](../api/camera.mdx) is added to its root's class.
 
 ```css
 .spec-cluster-scene            /* Scene root <div>, around the <canvas> */
+.spec-cluster-scene-labels     /* the layer over the canvas that holds the labels */
 .spec-cluster-scene-label      /* a Label: HTML over the scene, at a point */
 .spec-cluster-scene-selection  /* the box dragged by Select */
 .spec-cluster-scale-slider     /* Scale.Slider root <label> */

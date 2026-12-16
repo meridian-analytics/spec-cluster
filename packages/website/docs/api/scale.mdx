@@ -1,0 +1,79 @@
+---
+sidebar_position: 5
+tags: ["scale", "slider"]
+---
+
+# Scale
+
+The scale module holds a factor for each axis. Every [`Point`](./point.mdx)'s position is multiplied by it, to stretch the cluster along an axis without changing the data. See the [Spec Visualization](../examples/spec-visualization.mdx) example for guidance.
+
+### Components
+
+```ts
+function Provider(props: ProviderProps): JSX.Element
+function Slider(props: SliderProps): JSX.Element
+```
+
+### Functions
+
+```ts
+function useContext(): Context
+```
+
+### Types
+
+```ts
+type Axis = "x" | "y" | "z"
+
+type Context = {
+  x: number
+  y: number
+  z: number
+  setX: (value: number) => void
+  setY: (value: number) => void
+  setZ: (value: number) => void
+  reset: () => void
+}
+
+type ProviderProps = {
+  children: React.ReactNode
+  x?: number // initial factor; default: 1
+  y?: number // initial factor; default: 1
+  z?: number // initial factor; default: 1
+}
+
+type SliderProps = {
+  axis: Axis
+  className?: string // added to "spec-cluster-scale-slider"
+  label?: string // default: "x-axis", "y-axis" or "z-axis"
+  max?: number // default: 5
+  min?: number // default: 1
+  step?: number // default: 0.01
+  style?: React.CSSProperties
+}
+```
+
+### Usage
+
+Put the `Provider` around the `Scene` and the sliders. Group and name the sliders with your own markup:
+
+```tsx
+import { Scale } from "spec-cluster"
+import "spec-cluster/style.css"
+
+<Scale.Provider>
+  <Scene>...</Scene>
+  <fieldset>
+    <legend>Scale Axes</legend>
+    <Scale.Slider axis="x" max={10} />
+    <Scale.Slider axis="y" />
+    <Scale.Slider axis="z" />
+  </fieldset>
+</Scale.Provider>
+```
+
+`reset` returns every factor to the `Provider`'s initial values. Outside a `Provider`, the factors are 1, so points are placed as given, and the setters throw.
+
+### Slider
+
+`Scale.Slider` renders a `<label class="spec-cluster-scale-slider">` holding the axis name, a native `<input type="range">` and the value in an `<output>`. The name's column has a fixed width, so sliders stacked in a column line up. See [CSS Styling](../guides/css-styling.mdx) for the tokens.

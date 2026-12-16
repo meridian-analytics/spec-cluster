@@ -1,0 +1,102 @@
+---
+sidebar_position: 1
+tags: ["scene", "select"]
+---
+
+# Scene
+
+The scene module draws the cluster. `Scene` is the canvas; `Lights`, `Controls` and `Select` go inside it, with the [points](./point.mdx). See the [Shape Visualization](../examples/shape-visualization.mdx) example for guidance.
+
+### Components
+
+```ts
+function Scene(props: SceneProps): JSX.Element
+function Lights(props: LightsProps): JSX.Element
+function Controls(props: ControlsProps): JSX.Element
+function Select(props: SelectProps): JSX.Element
+```
+
+### Types
+
+```ts
+type SceneProps = {
+  camera?: Fiber.CanvasProps["camera"] // default: at [0, 0, 100]
+  children?: React.ReactNode
+  className?: string // added to "spec-cluster-scene"
+  onPointerMissed?: (event: MouseEvent) => void
+  style?: React.CSSProperties
+}
+
+type LightsProps = {
+  position?: Fiber.Vector3 // of the directional light; default: [0, 0, 2]
+}
+
+type ControlsProps = React.ComponentProps<typeof OrbitControls> // from @react-three/drei
+
+type SelectProps = {
+  children?: React.ReactNode
+  onSelect: (ids: string[], mode: Selection.SelectionMode) => void
+}
+```
+
+### Scene
+
+`Scene` is a [React Three Fiber](https://r3f.docs.pmnd.rs) `Canvas`. Its children are three.js objects: this library's `Lights`, `Controls`, `Select` and [`Point`](./point.mdx), or your own React Three Fiber elements. It fills its container, so the container needs a height.
+
+```tsx
+<div style={{ height: 640 }}>
+  <Scene>
+    <Lights />
+    <Controls />
+    {...points}
+  </Scene>
+</div>
+```
+
+React context reaches the canvas's children, so providers such as [`Scale.Provider`](./scale.mdx) and [`Selection.Provider`](./selection.mdx) go around the `Scene`, where the controls outside the canvas can share them.
+
+The children render inside a `React.Suspense` with no fallback: an [`Image`](./point.mdx#image) suspends while its texture loads, and the rest of the scene stays on screen.
+
+`onPointerMissed` is called for a click that hit nothing in the scene. Inside a `Select`, use its `onSelect` instead, which reports the same click.
+
+### Lights
+
+`Lights` adds a directional light, at `position`, and an ambient light. Shapes use a lit material, so a scene without lights draws them black. Add your own lights in its place for a different look.
+
+### Controls
+
+`Controls` orbits, zooms and pans the camera with the pointer: left button to orbit, wheel to zoom, right button to pan. It is drei's [`OrbitControls`](https://drei.docs.pmnd.rs/controls/introduction), and takes its props, such as limits on the angles:
+
+```tsx
+<Controls
+  maxAzimuthAngle={Math.PI / 4}
+  maxPolarAngle={Math.PI - Math.PI / 6}
+  minAzimuthAngle={-Math.PI / 4}
+  minPolarAngle={Math.PI / 6}
+/>
+```
+
+Inside a [`Camera.Provider`](./camera.mdx), `Controls` keeps the camera's distance between the provider's `min` and `max`, reports the distance as the pointer zooms, and moves the camera when the distance is set from outside, as by `Camera.Zoom`. A `minDistance` or `maxDistance` prop overrides the provider's.
+
+### Select
+
+`Select` picks the points among its children, by click or by box, and reports their ids to `onSelect` with a [`SelectionMode`](./selection.mdx#modes) that says what to do with them. Pass it a [Selection](./selection.mdx) context's `select`:
+
+```tsx
+const selection = Selection.useContext()
+
+<Select onSelect={selection.select}>
+  {...points}
+</Select>
+```
+
+| Input | Picks | Mode |
+| --- | --- | --- |
+| <kbd>Click</kbd> | the nearest point under the pointer, or none | `replace` |
+| <kbd>Shift</kbd> <kbd>Click</kbd> or drag | the point, or every point in the box | `add` |
+| <kbd>Alt</kbd> <kbd>Click</kbd> or drag | the point, or every point in the box | `subtract` |
+| <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> <kbd>Click</kbd> or drag | the point, or every point in the box | `invert` |
+
+A click on nothing reports no ids, so in `replace` mode it clears the selection. A drag with no key held belongs to the camera controls; with a key held, it draws a box (styled by `.spec-cluster-scene-selection`, see [CSS Styling](../guides/css-styling.mdx)) and the controls pause until it ends. A point is in the box when its center is drawn inside it and is in front of the camera.
+
+`Select` finds points by the `id` that [`Shape`](./point.mdx#shape) and [`Image`](./point.mdx#image) stamp on their meshes. A mesh of your own is picked when it carries one too: `userData={{ id }}`.

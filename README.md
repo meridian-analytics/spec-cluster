@@ -1,41 +1,24 @@
-## <a name="top"></a> spec-cluster
-* [intro](#intro)
-* [examples](#examples)
-* [docs](#docs)
+# SpecCluster
 
-## <a name="intro"></a> intro
+SpecCluster is a React library for exploring clusters of spectrograms in 3D, built on [React Three Fiber](https://r3f.docs.pmnd.rs). Each sample is a point, placed by its coordinates and drawn as a shape or as its spectrogram image, with selection, labels, and scale and zoom controls.
 
-`SpecCluster` is a react package designed for generating cluster visualizations of spectrograms. Visualizing acoustic samples is essential for understanding complex audio data, enabling users to identify patterns, detect anomalies, and analyze relationships between sound samples. With `SpecCluster`, you can simply visualize spectrogram data to easily interpret the information and draw meaningful conclusions.
+Documentation, with live examples: [meridian-analytics.github.io/spec-cluster](https://meridian-analytics.github.io/spec-cluster/). Its source is in `packages/website/docs`.
 
+## Examples
 
-## <a name="examples"></a> examples
+* `packages/example-spec-visualization`: spectrogram images in a cluster
+* `packages/example-shape-visualization`: shapes, selection, labels and an editor
+* `packages/example-annotation`: an application to label a dataset; see its [readme](packages/example-annotation/README.md)
 
-This repo contains three example packages to demostrate various features and configurations of SpecCluster.
-
-* `example-spec-visualization`
-* `example-shape-visualization`
-* `example-annotation` — annotate spectrograms in a cluster; see its [readme](packages/example-annotation/README.md)
-
-
-To run the examples, change to the package's directory, install the dependecies, and run the `dev` script.
+The examples' datasets are not committed: they live in `./data`, which git ignores. See [data/README.md](data/README.md). Then:
 
 ```sh
-> cd packages/example-spec-visualization
-> bun install
-> bun run dev
+$ bun install
+$ bun --filter spec-cluster build
+$ cd packages/example-shape-visualization
+$ bun run dev
 ```
 
-The example webserver will display the connection URL. In the default case, [http://localhost:5173](http://localhost:5173).
+## Development
 
-```none
-VITE v4.5.2  ready in 205 ms
-
-➜  Local:   http://localhost:5173/
-➜  Network: use --host to expose
-➜  press h to show help
-```
-
-<small>[back to top](#top)</small>
-## <a name="docs"></a> docs
-
-See `packages/spec-cluster/readme.md`.
+See [Development](https://meridian-analytics.github.io/spec-cluster/docs/guides/development) for the repository layout, scripts, and how the website takes its data from `./data`.

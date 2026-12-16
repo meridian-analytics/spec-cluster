@@ -1,12 +1,19 @@
+/** a file of the dataset: from the folder the user opened, or a URL */
+export type Source = File | string
+
 /** one row of the dataset's CSV file: a point in the cluster */
 export type UserSpectrogram = {
   id: string
   dim1: number
   dim2: number
   dim3: number
-  /** the file from the opened folder, or the CSV's path when it is missing */
-  image: File | string
-  audio?: File | string
+  /**
+   * the image: a File from the opened folder, or a URL. In a row whose
+   * image is missing, the CSV's path (see File.Context's unmatchedFiles)
+   */
+  image: Source
+  /** the audio, when the row lists one and it was found */
+  audio?: Source
   label?: string
   properties: UserProperties
 }

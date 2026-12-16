@@ -400,3 +400,56 @@
   align-self: stretch;
   color: var(--ex-danger);
 }
+
+/* settings over the scene: closed, a gear button at the top of the aside;
+   open, a .panel.settings of sections */
+
+/* biome-ignore lint/style/noDescendingSpecificity: the gear, not the buttons the state rules above style */
+.example-app aside > button {
+  align-self: flex-end;
+}
+
+.example-app .panel.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* a section of the settings: a heading, then its controls */
+
+.example-app .group {
+  border: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  /* space, not a rule, between the sections */
+  margin: 1rem 0 0;
+  min-inline-size: 0;
+  padding: 0;
+}
+
+/* biome-ignore lint/style/noDescendingSpecificity: a section's heading, not a panel's */
+.example-app .group > legend {
+  align-items: baseline;
+  display: flex;
+  float: left;
+  font-weight: 600;
+  justify-content: space-between;
+  padding: 0;
+  width: 100%;
+}
+
+/* an action beside a section's heading: plain text, not a button's box */
+/* biome-ignore lint/style/noDescendingSpecificity: a heading's action, not the joined buttons above */
+.example-app .group > legend > button,
+.example-app .group > legend > button:hover:not(:disabled) {
+  background: none;
+  border: none;
+  color: var(--ex-accent);
+  font-weight: 400;
+  padding: 0;
+}
+
+.example-app .group > legend > button:hover:not(:disabled) {
+  text-decoration: underline;
+}

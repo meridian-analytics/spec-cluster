@@ -1,0 +1,88 @@
+---
+sidebar_position: 4
+tags: ["selection", "select"]
+---
+
+# Selection
+
+The selection module holds the ids of the selected points. [`Select`](./scene.mdx#select) reports what the pointer picks; the Selection context applies it. See the [Shape Visualization](../examples/shape-visualization.mdx) example for guidance.
+
+### Components
+
+```ts
+function Provider(props: ProviderProps): JSX.Element
+```
+
+### Functions
+
+```ts
+function useContext(): Context
+function apply(selection: Set<string>, ids: string[], mode: SelectionMode): Set<string>
+```
+
+### Types
+
+```ts
+type Context = {
+  selection: Set<string>
+  setSelection: (value: Set<string>) => void
+  select: (ids: string[], mode: SelectionMode) => void
+  clearSelection: () => void
+}
+
+type ProviderProps = {
+  children: React.ReactNode
+}
+
+enum SelectionMode {
+  add = "add",
+  invert = "invert",
+  replace = "replace",
+  subtract = "subtract",
+}
+```
+
+### Usage
+
+Put the `Provider` around the `Scene` and the parts of the page that show or change the selection. Pass `select` to `Select`:
+
+```tsx
+function App() {
+  return (
+    <Selection.Provider>
+      <Cluster />
+      <SelectedTable />
+    </Selection.Provider>
+  )
+}
+
+function Cluster() {
+  const selection = Selection.useContext()
+  return (
+    <Scene>
+      <Select onSelect={selection.select}>
+        {rows.map(row => (
+          <Point id={row.id} key={row.id} position={[row.dim1, row.dim2, row.dim3]}>
+            <Shape selected={selection.selection.has(row.id)} />
+          </Point>
+        ))}
+      </Select>
+    </Scene>
+  )
+}
+```
+
+`setSelection` replaces the selection, and `clearSelection` empties it. Outside a `Provider`, `useContext` returns an empty selection, and its functions throw.
+
+### Modes
+
+`select(ids, mode)` applies a pick. Its result is `apply(selection, ids, mode)`, which is exported for applications that keep the selection in their own state.
+
+| Mode | Result |
+| --- | --- |
+| `replace` | exactly `ids` |
+| `add` | the selection and `ids` |
+| `subtract` | the selection without `ids` |
+| `invert` | each of `ids` toggled: removed if selected, added if not |
+
+These are the same modes as [Specviz](https://meridian-analytics.github.io/specviz/)'s Note selection.

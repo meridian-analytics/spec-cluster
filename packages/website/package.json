@@ -24,13 +24,14 @@
     "@docusaurus/core": "3.10.2",
     "@docusaurus/preset-classic": "3.10.2",
     "@mdx-js/react": "^3.0.0",
+    "@spec-cluster/example-annotation": "workspace:*",
     "@spec-cluster/example-shape-visualization": "workspace:*",
     "@spec-cluster/example-spec-visualization": "workspace:*",
     "clsx": "^2.0.0",
     "prism-react-renderer": "^2.3.0",
     "react": "^19.3.1",
-    "react-error-boundary": "^6.1.7",
     "react-dom": "^19.3.1",
+    "react-error-boundary": "^6.1.7",
     "spec-cluster": "workspace:*"
   },
   "devDependencies": {

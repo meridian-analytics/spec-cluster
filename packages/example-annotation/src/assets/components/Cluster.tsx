@@ -258,7 +258,7 @@ function ViewControls(props: SettingsProps) {
       />
     )
   return (
-    <div className="panel">
+    <div className="panel settings">
       <header>
         <strong>Settings</strong>
         <span className="spacer" />

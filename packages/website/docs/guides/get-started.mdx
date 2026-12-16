@@ -1,0 +1,103 @@
+---
+sidebar_position: 1
+---
+
+# Get Started
+
+SpecCluster is a React library for exploring clusters of spectrograms in 3D. Each sample is a point, placed by its coordinates from a dimensionality reduction such as UMAP or t-SNE, and drawn as a shape or as its spectrogram image. It is built on [React Three Fiber](https://r3f.docs.pmnd.rs) and provides:
+
+* A 3D scene with orbit, zoom and pan controls
+* Points drawn as spheres, cubes, pyramids or spectrogram images, or as your own meshes
+* Selection by click or by dragging a box, with add, subtract and toggle modes
+* Labels: HTML over the scene, following their points
+* Per-axis scale and camera zoom sliders
+* User-defined layouts and styles
+
+SpecCluster does not compute the cluster or the spectrograms. Your application supplies each point's coordinates and, for images, a URL.
+
+![The Annotation example](../../static/img/example-annotation.png)
+
+### A Minimal Scene
+
+`Scene` is the canvas. Inside it, `Lights` and `Controls` set up the view, and each `Point` places its children at its coordinates. The scene fills its container, so give the container a height.
+
+```tsx title="./App.tsx"
+import { Controls, Lights, Point, Scene, Shape } from "spec-cluster"
+import "spec-cluster/style.css"
+
+const points = [
+  { id: "a", x: 0, y: 0, z: 0 },
+  { id: "b", x: 10, y: 5, z: -5 },
+]
+
+export default function App() {
+  return (
+    <div style={{ height: 480 }}>
+      <Scene>
+        <Lights />
+        <Controls />
+        {points.map(p => (
+          <Point id={p.id} key={p.id} position={[p.x, p.y, p.z]}>
+            <Shape />
+          </Point>
+        ))}
+      </Scene>
+    </div>
+  )
+}
+```
+
+From there, the [examples](../examples/spec-visualization.mdx) add images, selection, labels and controls.
+
+### Install
+
+SpecCluster is not yet published to npm. Use it from this monorepo, as a workspace dependency, after building it (see [Development](./development.mdx)):
+
+```json title="./package.json"
+{
+  "dependencies": {
+    "spec-cluster": "workspace:*"
+  }
+}
+```
+
+### Peer Dependencies
+
+Your application provides these packages:
+
+| Package | Version |
+| --- | --- |
+| `react` | `^19.3.1` |
+| `react-dom` | `^19.3.1` |
+| `three` | `^0.187.0` |
+| `@react-three/fiber` | `^9.8.2` |
+| `@react-three/drei` | `^10.7.9` |
+
+### Starter Projects
+
+This repository contains example packages that demonstrate the features of SpecCluster. Clone the repository and run the examples to use as a starting point for your project.
+
+* [Spec Visualization](../examples/spec-visualization.mdx): spectrogram images in a cluster
+* [Shape Visualization](../examples/shape-visualization.mdx): shapes, selection, labels and an editor
+* [Annotation](../examples/annotation.mdx): an application to label a dataset, with [Specviz](https://meridian-analytics.github.io/specviz/) viewers
+
+### Example Data
+
+The examples' datasets are not committed: they live in `./data`, at the repository root. See [Example Data](./development.mdx#example-data). Then install the dependencies, build the library, change to the example's directory, and run the `dev` script.
+
+```sh
+$ bun install
+$ bun --filter spec-cluster build
+$ cd packages/example-shape-visualization
+$ bun run dev
+```
+
+The example webserver will display the connection URL, [http://localhost:5173](http://localhost:5173) for this one.
+
+```none
+VITE v8.4.2  ready in 205 ms
+
+➜  Local:   http://localhost:5173/
+➜  Network: use --host to expose
+➜  press h + enter to show help
+```

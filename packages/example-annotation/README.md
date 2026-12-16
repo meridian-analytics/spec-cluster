@@ -6,7 +6,7 @@
 
 ### How to prepare your data
 
-The application opens a folder. For an example, a synthetic set of killer whale calls, run `bun packages/test-data-generators/srkw-calls.ts` from the repository root (requires `ffmpeg`): it writes the folder `data/srkw-calls`, which git ignores. The folder holds:
+The application opens a folder, or loads a dataset from a URL: `<App dataset="/srkw-calls/coordinates.csv" />`, the CSV file's URL, with the files it lists beside it. The documentation website embeds it this way. For an example, a synthetic set of killer whale calls, run `bun run generate:annotation` from the repository root (requires `ffmpeg`): it writes the folder `data/srkw-calls`, which git ignores. The folder holds:
 
 - a CSV file, with one row per point. Its columns are `image` and `audio`, paths within the folder; `dim1`, `dim2` and `dim3`, the point's coordinates; `reference`, `true` for a reference point; `label`; and `comments`. `audio`, `label` and `comments` may be empty. An `id` column is optional: without it, rows are numbered from 1.
 - the images and audio files the CSV lists.
@@ -28,17 +28,7 @@ The application opens a folder. For an example, a synthetic set of killer whale 
 
 ### How to use this application
 
-This example is a workspace package of the [spec-cluster][spec-cluster] monorepo. It uses [specviz][specviz] 2.0, which is not published yet, so the dependency is a `link:` to a local checkout. Register that checkout once, before installing here:
-
-```none
-cd specviz-react/packages/specviz
-```
-
-```none
-bun link
-```
-
-Then install the dependencies from the repository root and build the `spec-cluster` library:
+This example is a workspace package of the [SpecCluster][spec-cluster] monorepo. It uses [Specviz][specviz] 2.0, which is published on npm under the `next` tag. Install the dependencies from the repository root and build the `spec-cluster` library:
 
 ```none
 git clone https://github.com/meridian-analytics/spec-cluster.git
@@ -66,7 +56,13 @@ cd packages/example-annotation
 bun run dev
 ```
 
-You can access the application via the displayed URL, [http://localhost:5175](http://localhost:5175) by default.
+You can access the application via the displayed URL, [http://localhost:5175](http://localhost:5175) by default. Add `?dataset=srkw-calls` to open `data/srkw-calls` without choosing a folder.
+
+To work against a local Specviz checkout instead of the published package, build it, copy `.env.example` to `.env` at the repository root, and set `SPECVIZ` there to its path, relative to the repository root:
+
+```none
+SPECVIZ=../specviz-react/packages/specviz
+```
 
 ### History
 

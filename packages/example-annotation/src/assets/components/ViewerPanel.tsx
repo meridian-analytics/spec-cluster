@@ -19,16 +19,14 @@ type ViewerPanelProps = {
  * which. For comparing by ear: a references panel beside a selection panel
  */
 export default function ViewerPanel(props: ViewerPanelProps) {
-  // only points with both files from the opened folder can be shown
-  const spectrograms = props.spectrograms.filter(
-    s => s.audio instanceof File && s.image instanceof File,
-  )
+  // only points with audio can be shown
+  const spectrograms = props.spectrograms.filter(s => s.audio != null)
   // decode every point's audio as it joins the selection, not when its
   // button is first pressed: switching between points is then immediate.
   // A file that fails says so in its own viewer
   React.useEffect(() => {
     for (const s of spectrograms)
-      if (s.audio instanceof File) Specviz.Audio.load(s.audio).catch(() => {})
+      if (s.audio != null) Specviz.Audio.load(s.audio).catch(() => {})
   })
   const [settings, setSettings] = React.useState<ViewerSettings>({
     repeat: false,

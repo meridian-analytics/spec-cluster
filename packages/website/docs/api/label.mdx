@@ -1,0 +1,38 @@
+---
+sidebar_position: 3
+tags: ["label"]
+---
+
+# Label
+
+A `Label` is HTML over the scene, at its point: text, or any other React content. See the [Shape Visualization](../examples/shape-visualization.mdx) example for guidance.
+
+### Components
+
+```ts
+function Label(props: LabelProps): JSX.Element
+```
+
+### Types
+
+```ts
+type LabelProps = {
+  children?: React.ReactNode
+  className?: string // added to "spec-cluster-scene-label"
+}
+```
+
+### Usage
+
+Put a `Label` inside a [`Point`](./point.mdx), beside its shape. Its top left corner sits on the point.
+
+```tsx
+<Point id={row.id} position={[row.dim1, row.dim2, row.dim3]}>
+  <Shape selected={selected} />
+  {selected && <Label>{row.label}</Label>}
+</Point>
+```
+
+A three.js scene cannot hold HTML, so the [`Scene`](./scene.mdx) draws every label in one layer over its canvas, `.spec-cluster-scene-labels`, and each `Label` moves its element to its point on every frame, without rendering React again. A label is hidden while its point is behind the camera, and the nearer labels are drawn over the farther. Labels take no pointer events, so clicks reach the scene under them.
+
+A `Label` must be inside a `Scene`. Style it with the `--spec-cluster-label-*` tokens or its `className`; see [CSS Styling](../guides/css-styling.mdx).

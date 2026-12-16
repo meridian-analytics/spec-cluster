@@ -10,9 +10,22 @@ import ViewerPanel from "./assets/components/ViewerPanel"
 import * as FileContext from "./assets/contexts/File"
 import type { UserSpectrogram } from "./types"
 
-function Provider(props: { children: React.ReactNode }) {
+type AppProps = {
+  /**
+   * the URL of a dataset's CSV file, with config.json and the files it
+   * lists beside it. Without one, the user opens a folder
+   */
+  dataset?: string
+}
+
+/** the dataset at props.dataset, loaded; suspends until then */
+function Provider(props: AppProps & { children: React.ReactNode }) {
+  const initial =
+    props.dataset == null
+      ? undefined
+      : React.use(FileContext.load(props.dataset))
   return (
-    <FileContext.Provider>
+    <FileContext.Provider initial={initial}>
       <Camera.Provider max={120} min={5}>
         <Scale.Provider>
           <Selection.Provider>{props.children}</Selection.Provider>
@@ -107,12 +120,24 @@ export function Fallback(props: ReactErrorBoundary.FallbackProps) {
   )
 }
 
-export default function () {
+function Loading() {
+  return (
+    <div className="example-app annotation-app empty">
+      <p className="panel muted" role="status">
+        Loading the dataset…
+      </p>
+    </div>
+  )
+}
+
+export default function (props: AppProps) {
   return (
     <ReactErrorBoundary.ErrorBoundary FallbackComponent={Fallback}>
-      <Provider>
-        <App />
-      </Provider>
+      <React.Suspense fallback={<Loading />}>
+        <Provider dataset={props.dataset}>
+          <App />
+        </Provider>
+      </React.Suspense>
     </ReactErrorBoundary.ErrorBoundary>
   )
 }

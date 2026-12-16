@@ -1,0 +1,95 @@
+---
+sidebar_position: 2
+tags: ["point", "shape", "image"]
+---
+
+# Point
+
+A `Point` is one sample of the cluster. It only places its children: draw it with a `Shape` or an `Image`, name it with a [`Label`](./label.mdx), or use your own meshes. See the [Spec Visualization](../examples/spec-visualization.mdx) and [Shape Visualization](../examples/shape-visualization.mdx) examples for guidance.
+
+### Components
+
+```ts
+function Point(props: PointProps): JSX.Element
+function Shape(props: ShapeProps): JSX.Element
+function Image(props: ImageProps): JSX.Element
+```
+
+### Types
+
+```ts
+type PointProps = {
+  children?: React.ReactNode
+  id: string
+  onClick?: (event: Fiber.ThreeEvent<MouseEvent>) => void
+  position: [x: number, y: number, z: number] // in data units
+}
+
+enum ShapeType {
+  cube = "cube",
+  pyramid = "pyramid",
+  sphere = "sphere",
+}
+
+type ShapeProps = {
+  blink?: boolean
+  color?: string // default: "blue"
+  outlineColor?: string // default: amber, "#f59e0b"
+  outlinePulse?: number // default: 0.37
+  outlineSize?: number // default: 1.18
+  selected?: boolean
+  shape?: ShapeType // default: sphere
+  size?: number // default: 0.9
+}
+
+type ImageProps = {
+  height?: number // default: 3
+  src: string
+  width?: number // default: 3
+}
+```
+
+### Point
+
+`position` is in your data's units. Inside a [`Scale.Provider`](./scale.mdx), each coordinate is multiplied by its axis's factor, so the cluster can be stretched along an axis without changing the data.
+
+```tsx
+<Point id={row.id} position={[row.dim1, row.dim2, row.dim3]}>
+  <Shape />
+</Point>
+```
+
+`id` names the point: [`Select`](./scene.mdx#select) reports it, and `Shape` and `Image` must be inside a `Point` to know it. `onClick` is called for a click on any of the point's meshes; to select points, use `Select` instead.
+
+### Shape
+
+`Shape` draws the point as a sphere, a cube or a pyramid, in a lit material of `color`. `size` is the sphere's radius; the cube's edge is 1.5 × `size`, and the pyramid is `size` wide and 2 × `size` tall.
+
+```tsx
+<Shape color="#22c55e" shape={ShapeType.cube} size={1.2} />
+```
+
+`selected` draws an outline: a larger copy of the shape, `outlineSize` times its size, in `outlineColor`, behind it. `blink` makes the outline pulse, between `outlineSize` and `outlineSize + outlinePulse` every 0.9 s, to mark one point among the selected, such as the one shown elsewhere on the page. A blinking shape is outlined even when it is not `selected`. When the system asks for reduced motion, the outline holds still at its middle size.
+
+### Image
+
+`Image` draws a picture, such as the point's spectrogram, on a flat panel `width` by `height`, facing the camera's starting position. The panel does not turn to face the camera as it orbits.
+
+```tsx
+<Image src={`/spectrograms/${row.id}.png`} />
+```
+
+The texture is loaded and cached by drei's `useTexture`. While it loads, the `Image` suspends, and the [`Scene`](./scene.mdx) shows the rest. A failed load throws to the nearest error boundary.
+
+### Your own meshes
+
+A `Point` takes any React Three Fiber children. To make them selectable, stamp the point's id on each mesh:
+
+```tsx
+<Point id={row.id} position={[row.dim1, row.dim2, row.dim3]}>
+  <mesh userData={{ id: row.id }}>
+    <torusGeometry args={[1, 0.3]} />
+    <meshStandardMaterial color="hotpink" />
+  </mesh>
+</Point>
+```

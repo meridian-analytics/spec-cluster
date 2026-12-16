@@ -1,6 +1,7 @@
 import * as React from "react"
 import type * as Reb from "react-error-boundary"
 import {
+  Camera,
   Controls,
   Label,
   Lights,
@@ -13,6 +14,7 @@ import {
 } from "spec-cluster"
 import * as Data from "./data"
 import MultiSelectEditor from "./MultiSelectEditor"
+import Settings from "./Settings"
 import TableView from "./TableView"
 
 export function Fallback(props: Reb.FallbackProps) {
@@ -39,11 +41,13 @@ export function Fallback(props: Reb.FallbackProps) {
 export function DemoApp() {
   return (
     <Data.Provider>
-      <Scale.Provider>
-        <Selection.Provider>
-          <Demo />
-        </Selection.Provider>
-      </Scale.Provider>
+      <Camera.Provider max={120} min={5}>
+        <Scale.Provider>
+          <Selection.Provider>
+            <Demo />
+          </Selection.Provider>
+        </Scale.Provider>
+      </Camera.Provider>
     </Data.Provider>
   )
 }
@@ -57,10 +61,8 @@ function Demo() {
         <Lights />
         <Controls
           maxAzimuthAngle={Math.PI / 4}
-          maxDistance={120}
           maxPolarAngle={Math.PI - Math.PI / 6}
           minAzimuthAngle={-Math.PI / 4}
-          minDistance={5}
           minPolarAngle={Math.PI / 6}
         />
         <Select onSelect={selection.select}>
@@ -85,12 +87,7 @@ function Demo() {
         </Select>
       </Scene>
       <aside>
-        <fieldset className="panel">
-          <legend>Scale Axes</legend>
-          <Scale.Slider axis="x" />
-          <Scale.Slider axis="y" />
-          <Scale.Slider axis="z" />
-        </fieldset>
+        <Settings />
         {selection.selection.size >= 1 && <MultiSelectEditor />}
       </aside>
       <TableView />

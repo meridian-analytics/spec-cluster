@@ -1,0 +1,84 @@
+---
+sidebar_position: 6
+tags: ["camera", "zoom", "slider"]
+---
+
+# Camera
+
+The camera module shares the camera's distance between the scene and the page, for a zoom slider or a reset button outside the canvas. See the [Annotation](../examples/annotation.mdx) example for guidance.
+
+### Components
+
+```ts
+function Provider(props: ProviderProps): JSX.Element
+function Zoom(props: ZoomProps): JSX.Element
+```
+
+### Functions
+
+```ts
+function useContext(): Context
+function useOptionalContext(): null | Context
+```
+
+### Types
+
+```ts
+type Context = {
+  distance: null | number // null until Controls reports it
+  max: number
+  min: number
+  setDistance: (distance: number) => void
+  reset: () => void
+  resets: number
+}
+
+type ProviderProps = {
+  children: React.ReactNode
+  max: number // the farthest the camera may be: zoom 1×
+  min: number // the nearest the camera may be
+}
+
+type ZoomProps = {
+  className?: string // added to "spec-cluster-camera-zoom"
+  label?: string // default: "zoom"
+  style?: React.CSSProperties
+}
+```
+
+### Usage
+
+Put the `Provider` around the `Scene`, which needs a [`Controls`](./scene.mdx#controls): it keeps the camera between `min` and `max`, reports the distance as the pointer zooms, and moves the camera when the distance is set.
+
+```tsx
+function App() {
+  return (
+    <Camera.Provider max={120} min={5}>
+      <Scene>
+        <Lights />
+        <Controls />
+        {...points}
+      </Scene>
+      <ViewControls />
+    </Camera.Provider>
+  )
+}
+
+function ViewControls() {
+  const camera = Camera.useContext()
+  return (
+    <fieldset>
+      <Camera.Zoom />
+      <button onClick={camera.reset}>reset</button>
+    </fieldset>
+  )
+}
+```
+
+`distance` is `null` until the `Controls` has reported it. `setDistance` moves the camera along its line of sight, clamped between `min` and `max`. `reset` puts the camera back where it started: position, target and distance. `resets` counts the calls to `reset`, for the `Controls` to act on.
+
+`useContext` throws outside a `Provider`; `useOptionalContext` returns `null`, for components that work with or without one.
+
+### Zoom
+
+`Camera.Zoom` is a slider for the distance, shown as a zoom factor: 1× at `max`, rising as the camera nears. Each step multiplies the distance by the same ratio, so the slider moves as evenly near as far. It renders a `<label class="spec-cluster-camera-zoom">` with the same markup as [`Scale.Slider`](./scale.mdx#slider), and is disabled until the distance is known.

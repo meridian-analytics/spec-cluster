@@ -36,3 +36,21 @@
   height: 640px;
   overflow: hidden;
 }
+
+/* the Annotation example: three panels, so a taller box */
+.live-example-wrapper--tall {
+  height: 860px;
+}
+
+/* Number the items of a sidebar category: "className": "numbered-category" in its _category_.json */
+.numbered-category > .menu__list {
+  counter-reset: sidebar-item;
+}
+
+.numbered-category > .menu__list > .menu__list-item > .menu__link::before {
+  counter-increment: sidebar-item;
+  content: counter(sidebar-item) ".";
+  /* The link is a flex container: the number is its own item, so a trailing space would collapse */
+  margin-right: 0.35em;
+  align-self: flex-start;
+}

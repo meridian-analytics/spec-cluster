@@ -1,12 +1,11 @@
 ---
-title: Spec Visualization
 sidebar_position: 1
+tags: ["scene", "point", "image", "scale"]
 ---
 
-This example demonstrates how clustered spectrogram images can be rendered in the 3D space using the `spec-cluster` package. Users can focus on individual spectrograms, view their details, and interact with them in a 3D scene. 
-The demo utilizes various contexts to manage interactivity, such as focusing on specific spectrograms and adjusting the position of spectrograms in the 3D scene.
+# Spec Visualization
 
-<!-- ![spec-demo](/img/spec-demo.png) -->
+Draw each point of a cluster as its spectrogram. Orbit with the left mouse button, zoom with the wheel, pan with the right button, and click a spectrogram for its details.
 
 import * as Demo from "@spec-cluster/example-spec-visualization"
 import BrowserOnly from "../../src/browser-only"
@@ -15,79 +14,119 @@ import "spec-cluster/style.css"
 import "../../static/example-ui.css"
 
 <BrowserOnly fallback={<div>Loading...</div>}>
-  {url => 
-   <div className="live-example-wrapper">
+  {url =>
+    <div className="live-example-wrapper">
       <Reb.ErrorBoundary FallbackComponent={Demo.Fallback}>
-        <Demo.SpecDemoApp baseUrl={url("/spectrogram_plots")} />
+        <Demo.SpecDemoApp baseUrl={url("spectrogram_plots")} />
       </Reb.ErrorBoundary>
     </div>
   }
 </BrowserOnly>
 
-## Key Features
+### Your Data
 
-### Focus Context
+Each row of the dataset is a point: an `id`, and its coordinates in three dimensions, `dim1`, `dim2` and `dim3`. SpecCluster makes no assumptions about where the data comes from; this example imports a JSON file and checks it with [Zod](https://zod.dev).
 
-The Focus context manages which spectrogram is in focus when the user interacts with the 3D scene. Clicking on a spectrogram triggers this focus functionality, allowing the user to view detailed information about that spectrogram.
+```tsx title="./demo.tsx"
+import * as Z from "zod"
+import data from "../../../data/small.json"
 
-- The focus context is provided via `Focus.Provider` and handles which item is focused by setting the clicked spectrogram as the **focused item**:
+const JsonRow = Z.object({
+  id: Z.string(),
+  dim1: Z.coerce.number(),
+  dim2: Z.coerce.number(),
+  dim3: Z.coerce.number(),
+  properties: Z.object({
+    flocation: Z.string(),
+  }).optional(),
+})
 
-  ```tsx
-  export const Provider = (props: ProviderProps) => {
-  const [focusedItem, setFocusedItem] = React.useState(defaultContext.focusedItem)
+const ROWS = Z.array(JsonRow).parse(data)
+```
 
-  const unsetFocus: Context["unsetFocus"] = () => {
-    setFocusedItem(null)
-  }
+### Scene and Points
 
-  const hasFocus: Context["hasFocus"] = focusedItem != null}
-    ```
+[`Scene`](../api/scene.mdx) is the canvas. [`Lights`](../api/scene.mdx#lights) lights it, and [`Controls`](../api/scene.mdx#controls) moves the camera with the pointer; its props limit how far it can orbit and zoom. Each row is a [`Point`](../api/point.mdx) at its coordinates, drawn as an [`Image`](../api/point.mdx#image) of its spectrogram.
 
-- Once clicked, the spectrogram's details are displayed through a custom UI component, [<u>FocusModal</u>](#focus-modal).
+```tsx title="./demo.tsx"
+import { Controls, Image, Lights, Point, Scale, Scene } from "spec-cluster"
 
+export function SpecDemoApp(props: { baseUrl?: string }) {
+  const baseUrl = props.baseUrl ?? ""
+  const [focused, setFocused] = React.useState<null | Row>(null)
+  return (
+    <Scale.Provider>
+      <div className="example-app">
+        <Scene>
+          <Lights />
+          <Controls
+            maxAzimuthAngle={Math.PI / 4}
+            maxDistance={120}
+            maxPolarAngle={Math.PI - Math.PI / 6}
+            minAzimuthAngle={-Math.PI / 4}
+            minDistance={5}
+            minPolarAngle={Math.PI / 6}
+          />
+          {ROWS.map(row => (
+            <Point
+              id={row.id}
+              key={row.id}
+              onClick={() => setFocused(row)}
+              position={[row.dim1, row.dim2, row.dim3]}
+            >
+              <Image src={`${baseUrl}/${row.id}.png`} />
+            </Point>
+          ))}
+        </Scene>
+        ...
+      </div>
+    </Scale.Provider>
+  )
+}
+```
 
-### Focus Modal
+The images load in parallel. Each `Image` suspends until its texture arrives, and the scene shows the others in the meantime.
 
-The Focus modal is a custom component created specifically for this demo. It displays detailed information about a spectrogram when it is clicked. The modal retrieves data from the focused item in the focus context and dynamically updates whenever a new spectrogram is selected.
+### Scale the Axes
 
-![spec-demo-focus](/img/spec-demo-focus.png)
+A [`Scale.Provider`](../api/scale.mdx) holds a factor for each axis, which multiplies every point's position. Put it around the scene and the sliders, and each `Scale.Slider` stretches the cluster along its axis.
 
-### Scene Component
+```tsx title="./demo.tsx"
+<aside>
+  <fieldset className="panel">
+    <legend>Scale Axes</legend>
+    <Scale.Slider axis="x" />
+    <Scale.Slider axis="y" />
+    <Scale.Slider axis="z" />
+  </fieldset>
+</aside>
+```
 
-The Scene component renders the spectrograms in 3D space and handles user interactions with the scene. In this demo, the spectrograms are displayed as images by setting `renderMode` to `image`.
+### Details on Click
 
-- **renderMode:** Set to `image` for this demo to render spectrograms visually as images. The `dot` mode is covered in the [Shape visualization example](shape-visualization).
-- **onSpecClick:** When a user clicks a spectrogram, this event is tied to the focus functionality, triggering the focus on the clicked item.
-- **controls:** Adjustable camera and navigation controls allow users to zoom, pan, and rotate the 3D view. These controls can be modified by altering the `controls` prop:
+A `Point`'s `onClick` receives clicks on its image. Here it opens a dialog with the spectrogram and its row. The dialog is ordinary React, outside the canvas: see `FocusModal.tsx` in the example's source.
 
-  ```tsx
-  <Scene
-    ...
-    controls={{
-      minAzimuthAngle: -Math.PI / 4,
-      maxAzimuthAngle: Math.PI / 4,
-      minPolarAngle: Math.PI / 6,
-      maxPolarAngle: Math.PI - Math.PI / 6,
-      maxDistance: 120,
-      minDistance: 5,
-    }}
-    ...
+```tsx title="./demo.tsx"
+{focused && (
+  <FocusModal
+    onClose={() => setFocused(null)}
+    row={focused}
+    src={`${baseUrl}/${focused.id}.png`}
   />
-  ```
-
-
-### Scale Context & Scale.Slider
-
-The `Scale` context holds a factor for each axis, and every point's position is multiplied by it. The sliders in the example are `Scale.Slider` components, one per axis.
-
-For more details, refer to the [Scale.Slider](../modules/components/scale-slider.md) documentation.
-
+)}
+```
 
 ### Error Handling
 
-Basic error handling is implemented using `react-error-boundary`. If an error occurs (e.g., misformatted data), a simple error message is shown, allowing the user to reload the demo.
+Wrap the app in an error boundary, here from [react-error-boundary](https://github.com/bvaughn/react-error-boundary). An image that fails to load, or data that fails to parse, shows the message and a button to try again.
 
+```tsx title="./main.tsx"
+<Reb.ErrorBoundary FallbackComponent={Demo.Fallback}>
+  <Demo.SpecDemoApp baseUrl={`${DATA_URL}/spectrogram_plots`} />
+</Reb.ErrorBoundary>
+```
 
+### Learn More
 
-
-
+* [Shape Visualization](./shape-visualization.mdx) draws the points as shapes, and adds selection, labels and an editor
+* [Annotation](./annotation.mdx) is a complete application to label a dataset

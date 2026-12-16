@@ -318,58 +318,9 @@
   width: 18rem;
 }
 
-/* the settings: a column of sections; closed, a gear button in the
-   panel's top right corner */
-
-.annotation-app .scene-wrap > aside > .panel {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-/* the gear, when the settings are closed */
-.annotation-app .scene-wrap > aside > button {
-  align-self: flex-end;
-}
-
-/* a section of the settings: a heading, then its controls. In .options,
-   a row per choice with its name on the left and its dropdown on the
-   right; a slider among them keeps its own layout */
-
-.annotation-app .group {
-  border: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  /* space, not a rule, between the sections */
-  margin: 1rem 0 0;
-  min-inline-size: 0;
-  padding: 0;
-}
-
-.annotation-app .group > legend {
-  align-items: baseline;
-  display: flex;
-  float: left;
-  font-weight: 600;
-  justify-content: space-between;
-  padding: 0;
-  width: 100%;
-}
-
-/* an action beside a section's heading: plain text, not a button's box */
-.annotation-app .group > legend > button,
-.annotation-app .group > legend > button:hover:not(:disabled) {
-  background: none;
-  border: none;
-  color: var(--ex-accent);
-  font-weight: 400;
-  padding: 0;
-}
-
-.annotation-app .group > legend > button:hover:not(:disabled) {
-  text-decoration: underline;
-}
+/* the settings' sections are styled in example-ui.css. In .options, a row
+   per choice with its name on the left and its dropdown on the right; a
+   slider among them keeps its own layout */
 
 .annotation-app .group.options > label:not(.spec-cluster-scale-slider) {
   align-items: center;
@@ -399,7 +350,6 @@
 }
 
 /* the filter: its buttons at four fifths of a button's size */
-/* biome-ignore lint/style/noDescendingSpecificity: a different button than the settings' reset */
 .annotation-app .panel-points > header > fieldset > button {
   font-size: 0.8em;
   padding: 0.32rem 0.6rem;
@@ -442,7 +392,6 @@
   overflow: hidden;
 }
 
-/* biome-ignore lint/style/noDescendingSpecificity: a different button than the settings' */
 .annotation-app .viewer-panel > .transport > fieldset > button {
   background: none;
   border: none;

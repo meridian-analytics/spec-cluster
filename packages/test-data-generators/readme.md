@@ -1,4 +1,4 @@
-# Test data generators
+# Test Data Generators
 
 Scripts that make synthetic datasets for the examples. Each writes into
 `data/` at the repository root, which git ignores: the scripts are

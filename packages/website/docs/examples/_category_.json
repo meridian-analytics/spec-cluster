@@ -1,5 +1,9 @@
 {
+  "className": "numbered-category",
   "collapsed": false,
   "label": "Examples",
-  "position": 2
+  "link": {
+    "type": "generated-index"
+  },
+  "position": 3
 }
