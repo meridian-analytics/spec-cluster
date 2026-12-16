@@ -600,8 +600,8 @@ for (let i = samples.length - 1; i > 0; i--) {
   }
 }
 
-rmSync(join(OUT, "audio"), { recursive: true, force: true })
-rmSync(join(OUT, "images"), { recursive: true, force: true })
+// start from an empty folder, so no file of an earlier run is left behind
+rmSync(OUT, { recursive: true, force: true })
 mkdirSync(join(OUT, "audio"), { recursive: true })
 mkdirSync(join(OUT, "images"), { recursive: true })
 
@@ -674,7 +674,7 @@ writeFileSync(join(OUT, "config.json"), `${JSON.stringify(config, null, 2)}\n`)
 
 const counts = TYPES.map(t => `${t.unknowns} ${t.label}`).join(", ")
 writeFileSync(
-  join(OUT, "README.md"),
+  join(OUT, "readme.md"),
   `# Synthetic SRKW call dataset
 
 A dataset to open in \`example-annotation\`: choose this folder in the app.

@@ -36,4 +36,4 @@ in the Pacific, low moans in the Atlantic. Requires `ffmpeg` on the PATH.
 A dataset to open in `example-annotation`: 4 labelled reference calls of
 southern resident killer whales, 40 unknown calls of the same types, and 3
 junk samples. Requires `ffmpeg` on the PATH. It writes `data/srkw-calls`,
-with a `README.md` that describes the dataset and holds the answer key.
+with a README that describes the dataset and holds the answer key.

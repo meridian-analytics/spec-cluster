@@ -8,9 +8,9 @@ Documentation, with live examples: [meridian-analytics.github.io/spec-cluster](h
 
 * `packages/example-spec-visualization`: spectrogram images in a cluster
 * `packages/example-shape-visualization`: shapes, selection, labels and an editor
-* `packages/example-annotation`: an application to label a dataset; see its [readme](packages/example-annotation/README.md)
+* `packages/example-annotation`: an application to label a dataset; see its [README](packages/example-annotation/readme.md)
 
-The examples' datasets are not committed: they live in `./data`, which git ignores. See [data/README.md](data/README.md). Then:
+The examples' datasets are not committed: they live in `./data`, which git ignores. See the [data README](data/readme.md). Then:
 
 ```sh
 $ bun install

@@ -8,7 +8,7 @@ import { themes as prismThemes } from "prism-react-renderer"
 
 /**
  * the datasets the live examples need, in ./data at the repository root.
- * Git ignores ./data (see data/README.md), so datasets are never committed:
+ * Git ignores ./data (see data/readme.md), so datasets are never committed:
  * the build takes them from there. What the examples import, webpack
  * bundles by itself; what they request by URL is copied into the site
  */
@@ -36,7 +36,7 @@ function exampleData(): Plugin {
         .map(path => `  data/${path}`)
       if (missing.length > 0)
         throw Error(
-          `The live examples need these files, which are not in ./data:\n${missing.join("\n")}\nSee data/README.md.`,
+          `The live examples need these files, which are not in ./data:\n${missing.join("\n")}\nSee data/readme.md.`,
         )
       Fs.rmSync(STAGED, { force: true, recursive: true })
       for (const path of EXAMPLE_DATA.served)

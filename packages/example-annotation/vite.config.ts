@@ -11,7 +11,7 @@ if (Fs.existsSync(Path.join(ROOT, ".env")))
   process.loadEnvFile(Path.join(ROOT, ".env"))
 const SPECVIZ = process.env.SPECVIZ || undefined
 
-/** ./data at the repository root, which git ignores: see data/README.md */
+/** ./data at the repository root, which git ignores: see data/readme.md */
 const DATA = Path.join(ROOT, "data")
 
 /**
