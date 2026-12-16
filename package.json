@@ -4,6 +4,10 @@
   "scripts": {
     "check": "bun --filter '*' check",
     "format": "bun --filter '*' format",
+    "generate:all": "bun run generate:small && bun run generate:spectrograms && bun run generate:annotation",
+    "generate:annotation": "bun packages/test-data-generators/srkw-calls.ts",
+    "generate:small": "bun packages/test-data-generators/small.ts",
+    "generate:spectrograms": "bun packages/test-data-generators/spectrograms.ts",
     "lint": "bun --filter '*' lint",
     "tsc": "bun --filter '*' tsc"
   },
