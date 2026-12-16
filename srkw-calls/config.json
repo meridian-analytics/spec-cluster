@@ -1,0 +1,49 @@
+{
+  "label": {
+    "name": "Call",
+    "options": [
+      {
+        "value": "S1",
+        "name": "S1 · common in J pod",
+        "group": "SRKW calls",
+        "color": "#ec4899"
+      },
+      {
+        "value": "S4",
+        "name": "S4 · goose honk",
+        "group": "SRKW calls",
+        "color": "#22c55e"
+      },
+      {
+        "value": "S16",
+        "name": "S16 · kitten mew, common in K pod",
+        "group": "SRKW calls",
+        "color": "#a855f7"
+      },
+      {
+        "value": "S19",
+        "name": "S19 · L pod only",
+        "group": "SRKW calls",
+        "color": "#ef4444"
+      },
+      {
+        "value": "other call",
+        "name": "Other call type",
+        "group": "SRKW calls",
+        "color": "#14b8a6"
+      },
+      {
+        "value": "other species",
+        "name": "Other species",
+        "group": "Not an SRKW call",
+        "color": "#a16207"
+      },
+      {
+        "value": "noise",
+        "name": "Noise",
+        "group": "Not an SRKW call",
+        "color": "#9ca3af"
+      }
+    ]
+  }
+}

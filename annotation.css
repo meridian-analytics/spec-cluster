@@ -1,0 +1,426 @@
+/*
+ * the annotation example's layout, on top of example-ui.css
+ *
+ * Wide: the selected points' viewers in a column beside the cluster, over
+ * the table of every point. The bar between the viewers and the cluster is
+ * dragged to set --viewers-width.
+ *
+ *   references | cluster
+ *   selection  |
+ *   points
+ *
+ * Narrow: the cluster on top, the two viewers side by side under it.
+ *
+ *   cluster
+ *   references  selection
+ *   points
+ *
+ * The viewers are specviz components. Every class specviz writes starts
+ * with specviz-, so no name here can collide with one of its own
+ */
+
+.example-app.annotation-app {
+  --gap: 0.75rem;
+  display: grid;
+  gap: var(--gap) 0;
+  grid-template-areas:
+    "references divider cluster"
+    "selection  divider cluster"
+    "points     points  points";
+  grid-template-columns:
+    var(--viewers-width, minmax(18rem, 45%))
+    var(--gap)
+    minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) minmax(8rem, 30%);
+  padding: var(--gap);
+}
+
+.annotation-app > .panel-references {
+  grid-area: references;
+}
+
+.annotation-app > .panel-selection {
+  grid-area: selection;
+}
+
+.annotation-app > .panel-cluster {
+  grid-area: cluster;
+}
+
+.annotation-app > .panel-points {
+  grid-area: points;
+}
+
+/* every panel is a column: its heading row, then what fills it */
+.annotation-app > .panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+  min-width: 0;
+}
+
+.annotation-app .panel > header {
+  flex: none;
+}
+
+.annotation-app .panel p {
+  margin: 0;
+}
+
+/* the bar between the viewers and the cluster: the gap itself, with a grip */
+
+.annotation-app > .divider {
+  cursor: col-resize;
+  display: grid;
+  grid-area: divider;
+  place-items: center;
+  touch-action: none;
+}
+
+.annotation-app > .divider::before {
+  background: var(--ex-border);
+  border-radius: 2px;
+  content: "";
+  height: 2.5rem;
+  transition: background-color 120ms;
+  width: 4px;
+}
+
+.annotation-app > .divider:hover::before,
+.annotation-app > .divider:active::before {
+  background: var(--ex-accent);
+}
+
+.annotation-app > .divider:focus-visible {
+  outline: none;
+}
+
+.annotation-app > .divider:focus-visible::before {
+  background: var(--ex-accent);
+  outline: 2px solid var(--ex-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 56rem) {
+  .example-app.annotation-app {
+    gap: var(--gap);
+    grid-template-areas:
+      "cluster    cluster"
+      "references selection"
+      "points     points";
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 5fr) minmax(0, 4fr) minmax(8rem, 3fr);
+  }
+
+  /* the viewers share the width evenly: nothing to drag */
+  .annotation-app > .divider {
+    display: none;
+  }
+}
+
+/* before a folder is opened: the prompt alone, centered */
+.example-app.annotation-app.empty {
+  display: grid;
+  grid-template: none;
+  place-items: center;
+}
+
+.annotation-app.empty .panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 28rem;
+}
+
+.annotation-app.empty h1 {
+  font-size: 1.25rem;
+  margin: 0;
+}
+
+/*
+ * a viewer panel: the heading row holds a button per point (the one shown
+ * is pressed), then the spectrogram takes the rest, its transport in the
+ * corner of its axes
+ */
+
+/* the buttons stay on one line and scroll sideways when there are many */
+.annotation-app .viewer-panel > header {
+  flex-wrap: nowrap;
+}
+
+.annotation-app .viewer-panel > header > fieldset {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.annotation-app .viewer-panel > header button {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* the grid (<Specviz.Grid fill>) takes the height the rest leaves */
+.annotation-app .viewer-panel {
+  /* wide enough for "10.000 kHz" and its tick, so the labels start at the
+     panel's padding like the rest of it */
+  --viewer-axis-width: 78px;
+}
+
+.annotation-app .viewer-panel .specviz-grid {
+  --specviz-grid-axis-width: var(--viewer-axis-width);
+}
+
+/* the spectrogram's grid with the timecode floated over its top right
+   corner, which is the image's: the axis is on the left, the time axis
+   below */
+.annotation-app .viewer-panel .visualizer {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  position: relative;
+}
+
+.annotation-app .viewer-panel .timecode {
+  align-items: center;
+  display: flex;
+  gap: 0.3rem;
+  background: rgb(0 0 0 / 0.55);
+  border-radius: 4px;
+  color: #ffffff;
+  font-size: 12px;
+  padding: 0.1rem 0.4rem;
+  pointer-events: none;
+  position: absolute;
+  right: 0.4rem;
+  top: 0.4rem;
+}
+
+/* the settings popover: in the gear's place, its top right corner on the
+   gear's */
+.annotation-app .viewer-settings {
+  /* as the cluster's settings: a column of sections, 18rem wide; and not
+     the heading row's bold, which it sits in */
+  display: none;
+  flex-direction: column;
+  font-weight: 400;
+  gap: 0.5rem;
+  inset: auto;
+  margin: 0;
+  /* over the gear, as the cluster's settings take the gear's place */
+  right: anchor(right);
+  top: anchor(top);
+  width: 18rem;
+}
+
+/* a switch: a checkbox drawn as a track with a knob */
+.annotation-app input[role="switch"] {
+  appearance: none;
+  background: var(--ex-control-hover);
+  border-radius: 999px;
+  cursor: pointer;
+  flex: none;
+  height: 1.1rem;
+  margin: 0;
+  position: relative;
+  transition: background 0.15s;
+  width: 2rem;
+}
+
+.annotation-app input[role="switch"]::before {
+  background: var(--ex-surface);
+  border-radius: 50%;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  content: "";
+  height: 0.8rem;
+  left: 0.15rem;
+  position: absolute;
+  top: 0.15rem;
+  transition: transform 0.15s;
+  width: 0.8rem;
+}
+
+.annotation-app input[role="switch"]:checked {
+  background: var(--ex-accent);
+}
+
+.annotation-app input[role="switch"]:checked::before {
+  transform: translateX(0.9rem);
+}
+
+/* while the audio decodes: the viewer's rows, as pulsing placeholders */
+
+.annotation-app .skeleton {
+  display: contents;
+}
+
+.annotation-app .skeleton .specviz-grid > *,
+.annotation-app .skeleton .specviz-scrubber {
+  animation: annotation-skeleton-pulse 1.5s ease-in-out infinite;
+  background: var(--ex-control);
+  border-radius: 4px;
+}
+
+@keyframes annotation-skeleton-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .annotation-app .skeleton * {
+    animation: none;
+  }
+}
+
+/* the cluster: the scene fills the panel under its heading */
+
+.annotation-app .panel-cluster > header > .muted {
+  font-size: 12px;
+}
+
+/* the mouse and key hints: text with icons in key caps */
+.annotation-app .panel-cluster > header > .hint {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+
+/* what a key does, in the heading's bold row: plain, under its group's
+   bold name */
+.annotation-app .panel-cluster > header > .hint > .action {
+  font-weight: 400;
+}
+
+.annotation-app .panel-cluster > header > .hint > kbd {
+  align-items: center;
+  border: 1px solid var(--ex-border);
+  border-radius: 4px;
+  display: inline-flex;
+  padding: 0.1rem;
+}
+
+.annotation-app .scene-wrap {
+  background: var(--ex-control);
+  border-radius: 6px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.annotation-app .scene-wrap > aside {
+  right: 0.75rem;
+  top: 0.75rem;
+  /* room for "Non-references" beside "when selected" */
+  width: 18rem;
+}
+
+/* the settings' sections are styled in example-ui.css. In .options, a row
+   per choice with its name on the left and its dropdown on the right; a
+   slider among them keeps its own layout */
+
+.annotation-app .group.options > label:not(.spec-cluster-scale-slider) {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+
+/* compact: the settings hold many dropdowns in a narrow column */
+.annotation-app .group.options select {
+  border-radius: 4px;
+  flex: none;
+  font-size: 0.85em;
+  padding: 0.1rem 0.3rem;
+}
+
+.annotation-app .viewer-settings:popover-open {
+  display: flex;
+}
+
+/* the points table scrolls inside its panel */
+
+.annotation-app .panel-points > .table-wrap {
+  flex: 1;
+  max-height: none;
+  min-height: 0;
+}
+
+/* the filter: its buttons at four fifths of a button's size */
+.annotation-app .panel-points > header > fieldset > button {
+  font-size: 0.8em;
+  padding: 0.32rem 0.6rem;
+}
+
+/* in the table's place when it has no rows: the same space, and why */
+.annotation-app .panel-points > .placeholder {
+  align-items: center;
+  background: var(--ex-control);
+  border-radius: 6px;
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  margin: 0;
+  min-height: 6rem;
+}
+
+.annotation-app .panel-points tbody tr {
+  cursor: pointer;
+}
+
+.annotation-app .panel-points td input[type="text"] {
+  width: 100%;
+}
+
+/* the transport bar: docked to the bottom of a viewer panel, out to its
+   border like a status bar, the panel's bottom corners rounding it. Its
+   buttons are full-bleed cells too, divided by rules, then the scrubber
+   takes the rest */
+.annotation-app .viewer-panel > .transport {
+  align-items: stretch;
+  background: var(--ex-control);
+  border-radius: 0 0 calc(var(--ex-radius) - 1px) calc(var(--ex-radius) - 1px);
+  border-top: 1px solid var(--ex-border);
+  display: flex;
+  flex: none;
+  /* out through the panel's padding (.panel: 0.75rem) to its border */
+  margin: auto -0.75rem -0.75rem;
+  /* the first button's square corner, clipped to the panel's round one */
+  overflow: hidden;
+}
+
+.annotation-app .viewer-panel > .transport > fieldset > button {
+  background: none;
+  border: none;
+  border-radius: 0;
+  border-right: 1px solid var(--ex-border);
+  margin: 0;
+  padding: 0.45rem 0.75rem;
+}
+
+.annotation-app .viewer-panel > .transport > .specviz-scrubber {
+  align-self: center;
+  border-radius: 3px;
+  flex: 1;
+  margin: 0 0.75rem;
+}
+
+/* the states the plain cells above would hide */
+.annotation-app
+  .viewer-panel
+  > .transport
+  > fieldset
+  > button:hover:not(:disabled, [aria-pressed="true"]) {
+  background: var(--ex-control-hover);
+}
+
+.annotation-app
+  .viewer-panel
+  > .transport
+  > fieldset
+  > button[aria-pressed="true"] {
+  background: var(--ex-accent);
+}
