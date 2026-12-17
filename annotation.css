@@ -274,27 +274,64 @@
   }
 }
 
-/* the cluster: the scene fills the panel under its heading */
-
-.annotation-app .panel-cluster > header > .muted {
-  font-size: 12px;
+/*
+ * full screen: the same app over the whole window, above the page around
+ * it. Fixed, not absolute, so it covers the window wherever the page is
+ * scrolled to. Without it the app fills its container: in the docs, the
+ * example's box
+ */
+.example-app.annotation-app.fullscreen {
+  background: var(--ex-surface);
+  height: auto;
+  inset: 0;
+  position: fixed;
+  z-index: 1000;
 }
 
-/* the mouse and key hints: text with icons in key caps */
-.annotation-app .panel-cluster > header > .hint {
+/*
+ * the standalone page (its #root; the docs have none) out of full screen: a
+ * box of fixed width in the middle of the window
+ */
+#root:has(> .annotation-app:not(.fullscreen)) {
+  box-sizing: border-box;
+  display: grid;
+  padding: 2rem;
+  place-items: center;
+}
+
+#root > .example-app.annotation-app:not(.fullscreen) {
+  border: 1px solid var(--ex-border);
+  border-radius: var(--ex-radius);
+  height: min(100%, 54rem);
+  width: min(100%, 72rem);
+}
+
+/* the cluster: the scene fills the panel, over its row of hints */
+
+.annotation-app .panel-cluster > footer {
+  align-items: center;
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  font-size: 12px;
+  gap: 0.25rem 1rem;
+}
+
+/* the mouse and key hints: text with icons in key caps, each group's name
+   bold and what a key does plain */
+.annotation-app .panel-cluster > footer > .hint {
   align-items: center;
   display: inline-flex;
+  font-weight: 600;
   gap: 0.25rem;
   white-space: nowrap;
 }
 
-/* what a key does, in the heading's bold row: plain, under its group's
-   bold name */
-.annotation-app .panel-cluster > header > .hint > .action {
+.annotation-app .panel-cluster > footer > .hint > .action {
   font-weight: 400;
 }
 
-.annotation-app .panel-cluster > header > .hint > kbd {
+.annotation-app .panel-cluster > footer > .hint > kbd {
   align-items: center;
   border: 1px solid var(--ex-border);
   border-radius: 4px;
@@ -311,9 +348,24 @@
   position: relative;
 }
 
+/* the full screen button, then the gear or the settings in its place: a
+   row in the corner */
 .annotation-app .scene-wrap > aside {
+  align-items: flex-start;
+  flex-direction: row;
+  gap: 0.5rem;
   right: 0.75rem;
   top: 0.75rem;
+  width: auto;
+}
+
+/* the buttons at the top of the row, not its bottom where example-ui.css
+   puts the gear */
+.annotation-app .scene-wrap > aside > button {
+  align-self: flex-start;
+}
+
+.annotation-app .scene-wrap > aside > .settings {
   /* room for "Non-references" beside "when selected" */
   width: 18rem;
 }
